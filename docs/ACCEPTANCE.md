@@ -738,7 +738,7 @@ scan on the final commits of both repositories.
 
 **Result: Beta 6 accepted.** Merged next #13 and anycubic-cloud-client #6; `anycubic-cloud-client` 0.1.4 released.
 
-## Beta 7 — feature requests and findings (D33–D34)
+## Beta 7 — feature requests and findings (D33–D36)
 
 ### D33. Grams used per ACE slot, for Spoolman
 - **Source.** hass-anycubic #31 (Kobra S1 + ACE Pro, Spoolman user); in 2.x on `dev` for 2.9.12.
@@ -764,3 +764,57 @@ scan on the final commits of both repositories.
 - **Not yet specified.** Before the behaviour is written, the specification team will capture the raw LAN `print` reports of a multi-colour
   job, to see whether they carry the job's per-material breakdown or per-slot usage. Without one, the split would have to come from the
   feeding slot over time, which is only a rough proxy for grams.
+
+### D35. Beta 3 review leftovers (supersedes PR #9)
+- **Source.** The Copilot review of PR #8. PR #9 carried fixes for it but was never merged, and `main` has since moved 30 commits on
+  (D9/D14 in `ca9a82f`, D16 in `e033dd3`). Checked against `main` @ `48ee2bb`: one of #9's five points is covered (a run records its
+  length while the cloud gives a colour split: the run's feed is now always seen). These four are not:
+- Expected:
+  1. **D14 — cloud error text in Home Assistant's messages.** The `cloud_unavailable` error (set-up not ready, at both places it is
+     raised, and the update failure an outage sets on every cloud coordinator) puts the cloud error's text into its `error`
+     placeholder unredacted. It must go through the same text rules D14 applies to log lines, so a token, id or address in a cloud
+     error never reaches Home Assistant's UI, repairs or log.
+  2. **D9 — a JSON document carried as text.** In a diagnostics download, a string value that is itself a JSON object or array (a
+     cloud job's `slice_param`) is redacted as plain text only, so keys inside it such as `image_id` survive. Such a string must be
+     redacted by the same key and shape rules as the rest of the document and written back as compact JSON. A string that is not a
+     JSON object or array is unchanged.
+  3. **D16 — the colour breakdown survives the other-source merge.** When the same numbered job, followed by both sources, ends on
+     one of them, the ending run keeps the other's longest length and fed slots (already so) **and**, if it has no colour breakdown
+     of its own, takes the other run's breakdown and slot mapping (D29). Today it is dropped, and the job is charged to one slot.
+  4. **D16 — a job number first seen on the end record.** A run that never saw its job number while running, but whose end record
+     carries one, takes that number before the other-source merge and before charging. Today it is charged without a number, so the
+     double-charge protection and the merge cannot recognise it.
+- Each needs a test that fails without its fix.
+
+### D36. A second ACE gets slots 5–8, and its filament is tracked 🔴
+- **Source.** hass-anycubic #51 (Kobra 4 + two ACE 2 Pro, cloud, diagnostics 2026-12-01). The second unit's device exists with its
+  box-level entities only: no per-slot entities, and filament it feeds is charged to no reel. 3.0 has the same gap: per-slot
+  entities, feeding and charging read box 0 only. **2.x ships the behaviour below as 2.9.13-beta.1 (2026-12-04)**, so 3.0 must
+  match it for an update to keep the entities.
+- Data from the report (use it in tests):
+  - Second box, slots 1–4: `[255,115,56]`, `[33,39,33]`, `[253,219,39]`, `[61,178,78]`, all `PLA High Speed`, `edit_status` 1.
+  - Mid-print the first box reports `loaded_slot` −1 and the second `loaded_slot` 1.
+  - The job's paints don't equal any reel exactly (paint `[255,255,0]` against reel `[253,219,39]`), and its `paint_index` values
+    are 1, 3 and 5. The cloud project carries no slot mapping.
+- Expected:
+  - **One slot numbering across units.** Box *b*, slot *s* (0-based) is slot index *b*×4+*s*. Slots 1–4 are the first ACE, unchanged;
+    5–8 are the second ACE. Store keys (COMPAT §6) `"4"`–`"7"`, and the stored `feeding_slot` holds this index.
+  - **Entities on the second ACE's device** (`…-ace1`), under the second unit's existence rule (`ace2`, kept until it reports, never
+    dropped at setup): `ace_slot_5` … `ace_slot_8` and their `_filament_remaining`, `_filament_remaining_percent`, `_spool_weight`,
+    `_spool_price`, `_reset_spool` and `_feed` siblings, plus `_filament_used` once D33 ships. Keys are **not** prefixed
+    `secondary_` (COMPAT §3.2 corrected). Names `ACE Slot 5`, `ACE slot 5 filament remaining`, … in every language the beta ships.
+    Attributes, units, categories and enabled-by-default exactly as the slot 1–4 sibling of the same family. A printer with one ACE
+    gets none of them.
+  - **Feed** on slot 5–8 feeds box 1, slot N−5.
+  - **Which slot is feeding.** The first unit's loaded slot when the second reports none; the second unit's (as 5–8) when the first
+    reports none. When both report one (a Kobra X: its built-in feeder and the ACE behind it, D30), none: that stretch of the run is
+    credited to no slot. Don't guess.
+  - Reel-change detection, the run-out forecast and shortfall, D24 feed accounting and D29 colour matching all cover slots 5–8.
+  - **A multi-colour job the colours don't map (D29 fails).** If the run's per-slot feed (D24) was seen on two or more slots, the job
+    is split in proportion to that feed. Only otherwise is it split by `paint_index`, as today. An exact colour mapping still wins.
+  - **Stray charges from 2.x.** Up to 2.9.12, 2.x split such jobs by `paint_index`, which runs past 4 on a two-unit printer, so a
+    2.x store can hold slot entries `"4"`–`"7"` that no reel was ever in. Once, when the store is loaded, drop a slot entry with index
+    ≥ 4 that has no `spool_signature`, no `spool_price_per_kg` and `spool_weight_g` equal to the default 1000 g. Keep every other
+    entry, including any 2.9.13 wrote for a real second-unit reel.
+  - **The card** draws the second unit's reel fill from `ace_slot_{N+4}_filament_remaining_percent` (FRONTEND corrected).
+- Not a change: no slot 1–4 entity, unique id, store key or state moves.

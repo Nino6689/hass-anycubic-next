@@ -91,5 +91,5 @@ changes 2.x behaviour it is deliberate, and noted.
 
 FRONTEND.md drew each ACE reel from `consumables_percent`, but BEHAVIOUR §2.7 says Anycubic reports that as 0 on every slot. Over the
 cloud every reel therefore looked empty (acceptance X2). The fill comes from the filament ledger's `ace_slot_N_filament_remaining_percent`
-(and `secondary_…` for ACE 2). That is the integration's own estimate of what is left on each reel, and it shows the spool tracking at a glance.
+(and `ace_slot_5`–`ace_slot_8` for ACE 2, ACCEPTANCE D36). That is the integration's own estimate of what is left on each reel, and it shows the spool tracking at a glance.
 When the value is unknown the reel is drawn full. FRONTEND.md is corrected.
