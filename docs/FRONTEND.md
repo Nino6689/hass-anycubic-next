@@ -541,7 +541,7 @@ reported yet — it asserts the hardware.
   artwork's proportions change and the frame must keep the whole drawing visible). Each unit shows
   four reels in a row in their reported colours; each reel's visible diameter shrinks toward its
   hub as the slot's **`ace_slot_N_filament_remaining_percent`** falls (for the second ACE,
-  `secondary_ace_slot_N_filament_remaining_percent`; unknown = drawn full; never smaller than the hub).
+  `ace_slot_{N+4}_filament_remaining_percent`, i.e. slots 5–8 (ACCEPTANCE D36); unknown = drawn full; never smaller than the hub).
   **Not** `consumables_percent`: Anycubic sends 0 for every slot, so every reel would look empty
   (DECISIONS, 'Reel fill'). The slot
   currently feeding the printer is outlined, and only the feeding unit draws its feed tube in

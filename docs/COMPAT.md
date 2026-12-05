@@ -256,7 +256,7 @@ Existence rules (**Type** column): `printer` — every printer; `fdm` — filame
 | `secondary_multi_color_box_runout_refill` | switch | Secondary ACE Run-out Refill | ACE_SECONDARY |  |  |  |  | yes |
 | `secondary_multi_color_box_fw_version` | update | Secondary ACE Firmware | ACE_SECONDARY |  | FIRMWARE |  | CONFIG | yes |
 
-Per-slot and per-preset families (slot N = 1–4, preset N = 1–4, prefix `secondary_` for the second ACE): `ace_slot_N`, `ace_slot_N_filament_remaining`, `ace_slot_N_filament_remaining_percent`, `ace_slot_N_reset_spool`, `ace_slot_N_feed`, `ace_slot_N_spool_weight`, `ace_slot_N_spool_price`, `drying_start_preset_N`; axis jog buttons `axis_move_<axis>_<direction>` — see 3.1 for the exact members observed.
+Per-slot and per-preset families (preset N = 1–4, prefix `secondary_` for the second ACE's presets; slot N = 1–4 on the first ACE and **5–8 on the second, with no `secondary_` prefix**, as 2.x ships them from 2.9.13 — ACCEPTANCE D36): `ace_slot_N`, `ace_slot_N_filament_remaining`, `ace_slot_N_filament_remaining_percent`, `ace_slot_N_reset_spool`, `ace_slot_N_feed`, `ace_slot_N_spool_weight`, `ace_slot_N_spool_price`, `drying_start_preset_N`; axis jog buttons `axis_move_<axis>_<direction>` — see 3.1 for the exact members observed.
 
 ### 3.3 Icons
 
@@ -400,7 +400,7 @@ Every action takes `config_entry` (**required**) plus one of `device_id` or `pri
 
 ```
 { printers: { "<printer id>": {
-    slots: { "0".."3": { spool_weight_g: float, filament_used_g: float, spool_signature: str, spool_price_per_kg?: float } },
+    slots: { "0".."7": { spool_weight_g: float, filament_used_g: float, spool_signature: str, spool_price_per_kg?: float } },
     last_job_id: int,
     totals: { material_totals: { "<material>": float grams }, last_job_grams: float, last_job_cost: float|null, cost_total: float },
     nozzle: { nozzle_total_g: float, nozzle_abrasive_g: float },
@@ -409,7 +409,7 @@ Every action takes `config_entry` (**required**) plus one of `device_id` or `pri
   jobs:   { "<job name>": [ float, ... ] } }
 ```
 
-A spool's signature is `material|#RRGGBB|sku` (SKU may be empty). A reel taken out and put back — in any slot — is matched by signature and keeps its history. `jobs` holds per-job gram figures used by the run-out forecast.
+Slot keys are the slot index across units: box × 4 + slot, so `"0"`–`"3"` are the first ACE and `"4"`–`"7"` the second (from 2.9.13; up to 2.9.12 keys ≥ `"4"` could hold stray charges, see ACCEPTANCE D36). A spool's signature is `material|#RRGGBB|sku` (SKU may be empty). A reel taken out and put back — in any slot — is matched by signature and keeps its history. `jobs` holds per-job gram figures used by the run-out forecast.
 
 ### `anycubic_cloud.capabilities.<entry id>` (version 1)
 
