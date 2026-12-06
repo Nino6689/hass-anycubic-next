@@ -203,13 +203,17 @@ async def test_2x_cloud_entry_upgrade(
         assert hass.states.get(seeded[key][0]).state == expected, key
     preview = hass.states.get(seeded["job_image_url"][0])
     assert preview.state != STATE_UNAVAILABLE
-    # 3.0 adds only what COMPAT names for this printer: the preset button.
+    # 3.0 adds only what COMPAT names for this printer: the preset button,
+    # and the per-slot grams used (Beta 7, D33).
     extra = sorted(
         e.unique_id.removeprefix(f"{payloads.MAC_UID}-")
         for e in ours
         if e.unique_id.removeprefix(f"{payloads.MAC_UID}-") not in seeded
     )
-    assert extra == ["drying_start_preset_1"]
+    assert extra == sorted(
+        ["drying_start_preset_1"]
+        + [f"ace_slot_{number}_filament_used" for number in (1, 2, 3, 4)]
+    )
 
     # Both devices are kept, with their identifiers.
     printer = find_device(hass, f"{cp.USER_ID}-{PID}")
