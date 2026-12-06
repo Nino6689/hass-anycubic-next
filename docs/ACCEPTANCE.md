@@ -864,3 +864,31 @@ the ledger tracks slots `"0"`–`"7"` and stores `feeding_slot` as that index. E
   reel, a priced and a weighed entry survive; an entry of the stray shape written later survives the next load),
   `test_d36_beta6_store_loads_unchanged`, `test_d36_drop_stray_slots_rules`.
 - Card: `frontend/tests/ace.test.ts` "reads slots 5-8 for the second ACE (D36)"; frontend `1.0.0-beta.5` (Python package `1.0.0b5`).
+
+### Beta 7 acceptance — 2026-12-06, `clean/beta7` @ `19cd182` with `anycubic-lan` 0.1.3 and `anycubic-cloud-client` 0.1.4
+
+**Method.** The upgrade test over a fresh snapshot of the live install (3.0.0b6, 145 entities, three devices including a second-ACE
+device left from 2.x that never reports), Home Assistant **2026.11.3** (the harness moved up from 2026.10.2 to match the house), the
+real Kobra S1 in LAN Mode with one ACE Pro, idle, `--actuate`, the built panel and card served and screenshotted. Then the same run
+directory restarted with the four new `ace_slot_N_filament_used` sensors enabled. Similarity and the secret scan on `19cd182`.
+
+- The entry loads; data and options unchanged. No entity id changed, the three devices are kept. **All 117 compared entities match
+  live** in value and unit. Actuation (light off/on, part fan 20 % → 0) matches live as a witness. The log is clean.
+- **D36:** the house's second-ACE device, which has never reported, gets **no** slot 5–8 entity, and the card draws one ACE strip.
+  The filament store moves to minor version 2 with its data identical (slots `"0"`–`"3"` only, nothing dropped). After the restart
+  the minor-2 store loads unchanged. Two-unit behaviour is not reachable here; it stands on its tests and on the 2.x beta testers
+  (hass-anycubic 2.9.13-beta.1 has the same behaviour).
+- **D33:** four sensors, disabled by default, on the ACE Pro's device. Enabled: slot 1 179.5 g, slot 2 710.5 g, slot 3 428.9 g (the
+  stored `filament_used_g` rounded), unit g, device class weight, state class total increasing; `spool weight − filament used =
+  filament remaining` exactly on all three (1000 − 179.5 = 820.5 and so on). Slot 4 reads unavailable exactly when its
+  `filament_remaining` does (as on live). No print was run, so the step at the end of a job stands on its tests. The clean team's
+  note under D33 (the counter is rounded on its own, so the identity holds to within each figure's 0.1 g) is accepted: a total
+  increasing sensor must not fall when the spool weight is edited.
+- **D35:** none of the four points is reachable from a LAN-Mode S1 at rest (a cloud outage, a cloud job's `slice_param`, a job followed
+  by both sources); they stand on their tests, each shown to fail without its fix.
+- The panel and card load with no console error and show `1.0.0-beta.5`. The only page error is the test dashboard's stock
+  picture-entity for the cloud camera, which a LAN-Mode printer does not provide ("Camera not found"); not the integration.
+- Similarity unchanged (integration 40/12/7: the printer's error-code table, filament densities and imports), compared against 2.x
+  including its own slot 5–8 code. The secret scan found 0 hits in 143 files and the built frontend.
+
+**Result: Beta 7 accepted.** Merged next #15 (`badd3e8`). No library changed.
