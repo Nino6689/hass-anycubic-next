@@ -10,7 +10,8 @@ export interface AceSlot {
   loaded: boolean;
   /**
    * The ledger's estimate of what is left on the reel, from the slot's
-   * `ace_slot_N_filament_remaining_percent` sensor; undefined when unknown.
+   * `ace_slot_N_filament_remaining_percent` sensor (slots 5-8 for the second
+   * unit, ACCEPTANCE D36); undefined when unknown.
    * Never `consumables_percent`, which Anycubic always reports as 0
    * (DECISIONS, 'Reel fill').
    */
@@ -31,7 +32,9 @@ export function aceUnit(p: Printer, index: 0 | 1): AceUnit {
   const active = p.aceActive(index);
   const info = p.attr<SpoolInfo[]>(key, "spool_info");
   const box = p.attr<{ loaded_slot?: number | null }>(key, "box_info");
-  const prefix = index === 0 ? "" : "secondary_";
+  // One slot numbering across units: the second unit's reels are slots 5-8
+  // (ACCEPTANCE D36), with no `secondary_` prefix.
+  const offset = index === 0 ? 0 : 4;
   const slots: AceSlot[] = (Array.isArray(info) ? info : []).map((s, i) => {
     const slot = typeof s?.slot === "number" ? s.slot : i + 1;
     return {
@@ -39,7 +42,7 @@ export function aceUnit(p: Printer, index: 0 | 1): AceUnit {
       colour: spoolColour(s),
       material: typeof s?.material_type === "string" && s.material_type ? s.material_type : undefined,
       loaded: s?.spool_loaded !== false,
-      percent: p.num(`${prefix}ace_slot_${slot}_filament_remaining_percent`),
+      percent: p.num(`ace_slot_${slot + offset}_filament_remaining_percent`),
       raw: s ?? {},
     };
   });

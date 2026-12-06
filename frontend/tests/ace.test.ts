@@ -46,11 +46,13 @@ describe("reel fill (DECISIONS, 'Reel fill')", () => {
     expect(unit.slots.map((s) => s.percent)).toEqual([75, 28.3, undefined, undefined]);
   });
 
-  it("reads the secondary_ sensors for the second ACE", () => {
+  it("reads slots 5-8 for the second ACE (D36)", () => {
     const h = hass([
       { key: "ace_slot_1_filament_remaining_percent", state: "10.0", device: "a1" },
-      { key: "secondary_ace_slot_1_filament_remaining_percent", state: "60.0", device: "a2" },
-      { key: "secondary_ace_slot_3_filament_remaining_percent", state: "0.0", device: "a2" },
+      { key: "ace_slot_5_filament_remaining_percent", state: "60.0", device: "a2" },
+      { key: "ace_slot_7_filament_remaining_percent", state: "0.0", device: "a2" },
+      // The old key is not read.
+      { key: "secondary_ace_slot_2_filament_remaining_percent", state: "33.0", device: "a2" },
     ]);
     const p = new Printer(h, "p1");
     expect(aceUnit(p, 0).slots.map((s) => s.percent)).toEqual([10, undefined, undefined, undefined]);
