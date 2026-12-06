@@ -13,6 +13,7 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.anycubic_cloud.const import DOMAIN
+from custom_components.anycubic_cloud.entity import Kind
 from custom_components.anycubic_cloud.model import print_speed_pct
 
 from . import payloads
@@ -131,7 +132,9 @@ async def test_number_states_are_floats(
     entry = lan_entry()
     entry.add_to_hass(hass)
     registry = er.async_get(hass)
-    for description in NUMBERS:  # the disabled-by-default ones too
+    # One ACE: the second unit's slot 5-8 numbers wait for it (Beta 7, D36).
+    wanted = [d for d in NUMBERS if d.kind is not Kind.ACE2]
+    for description in wanted:  # the disabled-by-default ones too
         registry.async_get_or_create(
             "number",
             DOMAIN,
@@ -142,7 +145,7 @@ async def test_number_states_are_floats(
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done(wait_background_tasks=True)
     states = hass.states.async_all("number")
-    assert len(states) == len(NUMBERS)
+    assert len(states) == len(wanted)
     for state in states:
         assert state.state not in (STATE_UNAVAILABLE, STATE_UNKNOWN), state
         assert state.state == str(float(state.state)), state
