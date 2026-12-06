@@ -757,6 +757,15 @@ scan on the final commits of both repositories.
     slot gets a different reel or on `reset_spool`, and to the remembered total when a known reel is put back.
 - Not a change: no existing entity, unique id, store key or state moves.
 
+**Fixed in hass-anycubic-next@d7ad70e.** `ace_slot_N_filament_used` (N = 1–4, and 5–8 on a second ACE) sits beside its
+`filament_remaining` sibling on the same device, unique id `<MAC>-ace_slot_N_filament_used`; grams, device class weight, state class
+total increasing, display precision 1, disabled by default; English name `ACE slot N filament used` (English is the only language shipped).
+It reads the ledger's `filament_used_g`, rounded so that `spool weight − filament used = filament remaining` holds at 0.1 g, and has no
+value on an empty slot exactly when `filament_remaining` has none. Tests `test_beta7.py::test_d33_the_sensor`,
+`test_d33_steps_only_when_a_job_is_charged` (unchanged during a print, one step at the end, the identity after each job),
+`test_d33_unknown_on_an_empty_slot`, `test_d33_reel_change_reset_and_restore` (another reel → 0, the known reel back → its total,
+`reset_spool` → 0), `test_d33_ledger_reading`.
+
 ### D34. A multi-colour job started over LAN is charged to one slot (finding, spec to follow)
 - **Observed** in the Beta 6 acceptance above: a two-colour LAN job with slots 1 and 2 mapped was charged entirely to slot 1, by 3.0.0b5
   and b6 alike. During the job the ACE's loaded slot (`sensor.…_ace_loaded_slot`, from LAN `multiColorBox` reports) alternated
@@ -774,16 +783,29 @@ scan on the final commits of both repositories.
      raised, and the update failure an outage sets on every cloud coordinator) puts the cloud error's text into its `error`
      placeholder unredacted. It must go through the same text rules D14 applies to log lines, so a token, id or address in a cloud
      error never reaches Home Assistant's UI, repairs or log.
+
+     **Fixed in hass-anycubic-next@d9069d0.** All three places pass `redact_text(str(err))`. Tests
+     `test_beta7.py::test_d35_1_setup_error_text_is_redacted`, `test_d35_1_setup_retries_error_text_is_redacted`,
+     `test_d35_1_update_failure_is_redacted_on_every_coordinator` (two printers).
   2. **D9 — a JSON document carried as text.** In a diagnostics download, a string value that is itself a JSON object or array (a
      cloud job's `slice_param`) is redacted as plain text only, so keys inside it such as `image_id` survive. Such a string must be
      redacted by the same key and shape rules as the rest of the document and written back as compact JSON. A string that is not a
      JSON object or array is unchanged.
+
+     **Fixed in hass-anycubic-next@d9069d0.** `redact.py` parses a string that starts with `{` or `[` and holds an object or array,
+     redacts it with the same rules (printer ids included) and writes it back with `separators=(",", ":")`. Tests
+     `test_beta7.py::test_d35_2_json_carried_as_text`, `test_d35_2_cloud_job_slice_param_in_diagnostics`.
   3. **D16 — the colour breakdown survives the other-source merge.** When the same numbered job, followed by both sources, ends on
      one of them, the ending run keeps the other's longest length and fed slots (already so) **and**, if it has no colour breakdown
      of its own, takes the other run's breakdown and slot mapping (D29). Today it is dropped, and the job is charged to one slot.
+
+     **Fixed in hass-anycubic-next@d7ad70e.** Test `test_beta7.py::test_d35_3_colour_breakdown_survives_the_other_source_merge`.
   4. **D16 — a job number first seen on the end record.** A run that never saw its job number while running, but whose end record
      carries one, takes that number before the other-source merge and before charging. Today it is charged without a number, so the
      double-charge protection and the merge cannot recognise it.
+
+     **Fixed in hass-anycubic-next@d7ad70e.** Test `test_beta7.py::test_d35_4_job_number_first_seen_on_the_end_record` (charged once,
+     `last_job_id` set, the cloud's end of the same job charges nothing).
 - Each needs a test that fails without its fix.
 
 ### D36. A second ACE gets slots 5–8, and its filament is tracked 🔴
@@ -818,3 +840,22 @@ scan on the final commits of both repositories.
     entry, including any 2.9.13 wrote for a real second-unit reel.
   - **The card** draws the second unit's reel fill from `ace_slot_{N+4}_filament_remaining_percent` (FRONTEND corrected).
 - Not a change: no slot 1–4 entity, unique id, store key or state moves.
+
+**Fixed in hass-anycubic-next@d7ad70e (integration) and 491ecf5 (card).** The libraries already read every unit's slots and
+`loaded_slot` (LAN and cloud), so neither changed. `Printer.slot_at(index)` and `ace_loaded_slots` give one numbering across units;
+the ledger tracks slots `"0"`–`"7"` and stores `feeding_slot` as that index. Each point:
+- Entities: `ace_slot_5`–`ace_slot_8` with the same families as slots 1–4 (`Kind.ACE2`, second ACE's device), names in English, the
+  only language shipped. Tests `test_d36_slot_5_to_8_families_match_slots_1_to_4`, `test_d36_one_ace_gets_no_slot_5_to_8`,
+  `test_d36_second_unit_entities_follow_its_existence_rule`, `test_d36_slot_5_to_8_settings_use_store_keys_4_to_7`.
+- Feed: `test_d36_feed_on_slot_5_to_8_feeds_box_1`.
+- Which slot is feeding: `test_d36_which_slot_is_feeding`, `test_d36_both_units_loaded_credit_that_stretch_to_no_slot`,
+  `test_d36_fed_only_while_both_report_is_charged_to_no_slot`.
+- Reel change, forecast, D24, D29: `test_d36_reel_change_on_slots_5_to_8`, `test_d36_run_out_forecast_on_slots_5_to_8`,
+  `test_d36_d24_retract_on_the_second_unit`, `test_d36_exact_colour_mapping_still_wins`.
+- Colours that don't map: `test_d36_split_by_feed_when_the_colours_do_not_map` (the report's job, fed from slots 6 and 8),
+  `test_d36_split_by_paint_index_when_one_slot_fed`.
+- Stray charges: the filament store moves to minor version 2 (major 1 unchanged); Home Assistant runs the migration from minor 1
+  once and writes the store back, so the drop never runs twice. Tests `test_d36_stray_entries_dropped_once` (a real second-unit
+  reel, a priced and a weighed entry survive; an entry of the stray shape written later survives the next load),
+  `test_d36_beta6_store_loads_unchanged`, `test_d36_drop_stray_slots_rules`.
+- Card: `frontend/tests/ace.test.ts` "reads slots 5-8 for the second ACE (D36)"; frontend `1.0.0-beta.5` (Python package `1.0.0b5`).
