@@ -118,6 +118,8 @@ class _RunningJob:
     """The last loaded slot seen during the run."""
     last_fed: int | None = None
     """The slot the last rise was booked to."""
+    unknown_fed: float = 0.0
+    """Millimetres fed while two units each reported a slot (D36)."""
 
     def same_job(self, job_id: int | None) -> bool:
         """Whether a job still in progress is this one.
@@ -143,6 +145,8 @@ class _RunningJob:
         one feeds is not known: that stretch is booked to no slot (D36).
         """
         if len(loaded) > 1:
+            if length is not None and length > (self.length or 0.0):
+                self.unknown_fed += length - (self.length or 0.0)
             self.see(length)
             self.slot = None
             return
@@ -468,14 +472,20 @@ class FilamentLedger:
         if job is not None and running.same_job(job_id):
             final = printer.job_filament_used
             if final is not None and (length is None or final > length):
+                # A rise first reported on the end record went through the
+                # slot that fed last, never one reported after it (D24, D36).
+                if running.last_fed is not None:
+                    rise = final - (length or 0.0)
+                    running.fed[running.last_fed] += rise
                 length = final
         if not length or length <= 0:
             return forgot
         # The slot that fed the run while the length rose, never one reported
         # after its last rise; the slot loaded now only for a run not seen
-        # feeding (Beta 4, D24).
+        # feeding at all - feed seen while two units each reported a slot
+        # stays unattributed (Beta 4, D24; Beta 7, D36).
         slot_index = running.fed_slot
-        if slot_index is None:
+        if slot_index is None and not running.unknown_fed:
             slot_index = _loaded_slot(printer)
         return self._charge(printer, running, length, slot_index) or forgot
 
@@ -495,6 +505,7 @@ class FilamentLedger:
                 running.see(other.length)
                 for index, fed in other.fed.items():
                     running.fed[index] = max(running.fed.get(index, 0.0), fed)
+                running.unknown_fed = max(running.unknown_fed, other.unknown_fed)
                 if not running.shares and other.shares:
                     running.shares = other.shares
                     running.slot_map = other.slot_map
@@ -612,12 +623,9 @@ class FilamentLedger:
         empty slot, exactly when :meth:`slot_remaining` is (Beta 7, D33)."""
         if printer.slot_is_empty(printer.slot_at(slot_number - 1)):
             return None
-        weight, used = self._slot_figures(printer.printer_id, slot_number - 1)
-        remaining = remaining_grams(weight, used)
-        if remaining > 0:
-            # Rounded so that weight - used = remaining holds at 0.1 g.
-            return round(weight - remaining, 1)
-        return round(used, 1)
+        # The stored counter alone, so a changed spool weight never moves
+        # this total-increasing reading.
+        return round(self._slot_figures(printer.printer_id, slot_number - 1)[1], 1)
 
     def slot_remaining_percent(
         self, printer: Printer, slot_number: int
@@ -786,7 +794,9 @@ class FilamentLedger:
             self._anchors.pop(pid, None)
             return None
         slot_index = _loaded_slot(printer)
-        if slot_index is None:
+        if slot_index is None and not printer.ace_loaded_slots:
+            # The remembered slot only when no unit reports one: while two
+            # do, which reel feeds is not known (D36).
             slot_index = self.feeding_slot(pid)
         # Keep the anchor moving even when there is no slot to forecast for.
         slot_report = printer.slot_at(slot_index) if slot_index is not None else None

@@ -280,14 +280,17 @@ async def test_d33_steps_only_when_a_job_is_charged(
     # spool weight - filament used = filament remaining
     weight = float(_state(hass, "number.ace_slot_1_spool_weight"))
     assert float(_state(hass, REMAINING)) == round(weight - grams, 1)
-    assert round(weight - float(_state(hass, USED)), 1) == float(
-        _state(hass, REMAINING)
+    # The same counter: equal up to each figure's own 0.1 g rounding.
+    assert (
+        abs(weight - float(_state(hass, USED)) - float(_state(hass, REMAINING)))
+        <= 0.1 + 1e-9
     )
     # A second print: one more step, at its end.
     await _print(hass, printer, 3000)
     assert abs(float(_state(hass, USED)) - 2 * grams) <= 0.05 + 1e-9
-    assert round(weight - float(_state(hass, USED)), 1) == float(
-        _state(hass, REMAINING)
+    assert (
+        abs(weight - float(_state(hass, USED)) - float(_state(hass, REMAINING)))
+        <= 0.1 + 1e-9
     )
 
 
@@ -973,3 +976,77 @@ def test_d36_drop_stray_slots_rules() -> None:
     assert drop_stray_slots(data) == 1
     assert set(data["printers"]["1"]["slots"]) == {"3", "x", "5"}
     assert drop_stray_slots({"printers": None}) == 0
+
+
+# -- review follow-ups (PR #15) ---------------------------------------------------
+
+
+async def test_d33_counter_does_not_move_with_the_spool_weight(
+    ledger: FilamentLedger,
+) -> None:
+    """A total-increasing counter: changing the weight never lowers it."""
+    printer = make_printer()
+    _run(ledger, printer, payloads.ace(payloads.box(0, loaded_slot=0)))
+    ledger.data["printers"][str(PID)]["slots"]["0"]["filament_used_g"] = 12.35
+    readings = []
+    for weight in (1000, 100, 333.33, 1000):
+        ledger.set_slot_weight(PID, 1, weight)
+        readings.append(ledger.slot_used(printer, 1))
+    assert len(set(readings)) == 1
+
+
+async def test_d36_ambiguous_feed_is_not_given_to_the_slot_at_the_end(
+    ledger: FilamentLedger,
+) -> None:
+    """Everything fed while both units report a slot; one retracts before
+    ``finished``: the slot left at the end is not charged."""
+    printer = make_printer()
+    _run(
+        ledger,
+        printer,
+        _two_boxes(1, 0),
+        payloads.info(project=_job(0)),
+        payloads.info(project=_job(LENGTH)),
+        _two_boxes(-1, 0),
+        payloads.info(project=_job(LENGTH, **FINISHED)),
+    )
+    assert _used(ledger) == {}
+
+
+async def test_d36_feed_on_the_end_record_counts_in_the_split(
+    ledger: FilamentLedger,
+) -> None:
+    """A rise first reported on the end record belongs to the slot that fed
+    last: 3000 mm from slot 6, 1000 + 1000 mm from slot 8 -> 3:2."""
+    printer = _painted(*REPORT_PAINTS)
+    _run(
+        ledger,
+        printer,
+        _two_boxes(-1, 1),
+        payloads.info(project=_job(0)),
+        payloads.info(project=_job(3000)),
+        _two_boxes(-1, 3),
+        payloads.info(project=_job(4000)),
+        payloads.info(project=_job(5000, **FINISHED)),
+    )
+    assert _used(ledger) == {5: _grams(3000), 7: _grams(2000)}
+
+
+async def test_d36_no_forecast_while_both_units_report_a_slot(
+    ledger: FilamentLedger,
+) -> None:
+    printer = make_printer()
+    _run(
+        ledger,
+        printer,
+        _two_boxes(-1, 2),
+        payloads.info(project=_job(100, progress=10)),
+        payloads.info(project=_job(200, progress=20)),
+    )
+    key = history_key(printer.job_name)
+    assert key is not None
+    ledger.data["jobs"][key] = [500.0]
+    assert ledger.forecast(printer) is not None
+    _run(ledger, printer, _two_boxes(1, 2))
+    assert ledger.feeding_slot(PID) == 6  # remembered, but not used now
+    assert ledger.forecast(printer) is None

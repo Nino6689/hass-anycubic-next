@@ -760,11 +760,13 @@ scan on the final commits of both repositories.
 **Fixed in hass-anycubic-next@d7ad70e.** `ace_slot_N_filament_used` (N = 1–4, and 5–8 on a second ACE) sits beside its
 `filament_remaining` sibling on the same device, unique id `<MAC>-ace_slot_N_filament_used`; grams, device class weight, state class
 total increasing, display precision 1, disabled by default; English name `ACE slot N filament used` (English is the only language shipped).
-It reads the ledger's `filament_used_g`, rounded so that `spool weight − filament used = filament remaining` holds at 0.1 g, and has no
-value on an empty slot exactly when `filament_remaining` has none. Tests `test_beta7.py::test_d33_the_sensor`,
+It reads the ledger's `filament_used_g` rounded to 0.1 g on its own (a changed spool weight never moves it), the counter
+`filament_remaining` is worked out from, so `spool weight − filament used = filament remaining` holds up to each figure's own 0.1 g
+rounding (they can differ by 0.1 g when the stored grams end in 5 at the second decimal); it has no value on an empty slot exactly when
+`filament_remaining` has none. Tests `test_beta7.py::test_d33_the_sensor`,
 `test_d33_steps_only_when_a_job_is_charged` (unchanged during a print, one step at the end, the identity after each job),
 `test_d33_unknown_on_an_empty_slot`, `test_d33_reel_change_reset_and_restore` (another reel → 0, the known reel back → its total,
-`reset_spool` → 0), `test_d33_ledger_reading`.
+`reset_spool` → 0), `test_d33_ledger_reading`, `test_d33_counter_does_not_move_with_the_spool_weight`.
 
 ### D34. A multi-colour job started over LAN is charged to one slot (finding, spec to follow)
 - **Observed** in the Beta 6 acceptance above: a two-colour LAN job with slots 1 and 2 mapped was charged entirely to slot 1, by 3.0.0b5
@@ -853,7 +855,10 @@ the ledger tracks slots `"0"`–`"7"` and stores `feeding_slot` as that index. E
 - Reel change, forecast, D24, D29: `test_d36_reel_change_on_slots_5_to_8`, `test_d36_run_out_forecast_on_slots_5_to_8`,
   `test_d36_d24_retract_on_the_second_unit`, `test_d36_exact_colour_mapping_still_wins`.
 - Colours that don't map: `test_d36_split_by_feed_when_the_colours_do_not_map` (the report's job, fed from slots 6 and 8),
-  `test_d36_split_by_paint_index_when_one_slot_fed`.
+  `test_d36_feed_on_the_end_record_counts_in_the_split`, `test_d36_split_by_paint_index_when_one_slot_fed`.
+- Feed seen while both units report a slot is never given to the slot left at the end, and the forecast is not made against the
+  remembered slot meanwhile: `test_d36_ambiguous_feed_is_not_given_to_the_slot_at_the_end`,
+  `test_d36_no_forecast_while_both_units_report_a_slot`.
 - Stray charges: the filament store moves to minor version 2 (major 1 unchanged); Home Assistant runs the migration from minor 1
   once and writes the store back, so the drop never runs twice. Tests `test_d36_stray_entries_dropped_once` (a real second-unit
   reel, a priced and a weighed entry survive; an entry of the stray shape written later survives the next load),
