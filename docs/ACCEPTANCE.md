@@ -1106,8 +1106,8 @@ secret scan.
 - Similarity unchanged (integration 40/12/7: the error-code table, filament densities and imports; at most 7 in the files this beta
   changed), compared against 2.x including its own fixes for the same reports. The secret scan found 0 hits in 145 files.
 
-**Before release.** `manifest.json` still pins `anycubic-cloud-client==0.1.4`, which has no `has_several_ace_units`: with it every cloud
-poll would raise. Release the library (0.1.5), then move the pin in `manifest.json` and `requirements_test.txt` (now on the
-`clean/beta8` branch, which must stay until then). Do not ship this tree before that.
+**Before release.** The accepted tree pinned `anycubic-cloud-client==0.1.4`, which has no `has_several_ace_units`: with it every cloud
+poll would raise. `anycubic-cloud-client` 0.1.5 was released from `7841a9f` (the accepted library plus its version) and the pins in
+`manifest.json` and `requirements_test.txt` moved to it; the suite passes against the published package (565).
 
-**Result: Beta 8 accepted, not releasable until the pin moves.** Merged next #16 (`8c947ad`) and cloud-client #7 (`3108f6a`).
+**Result: Beta 8 accepted.** Merged next #16 (`8c947ad`) and cloud-client #7 (`3108f6a`); `anycubic-cloud-client` 0.1.5 released.
