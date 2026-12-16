@@ -892,3 +892,117 @@ directory restarted with the four new `ace_slot_N_filament_used` sensors enabled
   including its own slot 5–8 code. The secret scan found 0 hits in 143 files and the built frontend.
 
 **Result: Beta 7 accepted.** Merged next #15 (`badd3e8`). No library changed.
+
+## Beta 8 — reports from the 2.x and 3.0 betas (D37–D40)
+
+Four reports, 2026-12-10 to 2026-12-16. Each is fixed in 2.x for 2.9.13-beta.2 (with `anycubic-cloud-api` 0.4.39); 3.0 has the
+same behaviour in all four, found by reading 3.0.0-beta.7 and, for D37, from a tester's diagnostics.
+
+### D37. A second ACE is read from the printer list: the printer's own record names the first alone 🔴
+- **Source.** hass-anycubic #51, a clean install of 3.0.0-beta.7 (diagnostics 2026-12-10): Kobra 4 with two ACE 2 Pro, mid-print
+  from both units. No second-ACE device, no `ace_slot_5`–`ace_slot_8`, ledger slots `"0"`–`"3"` only. That install ran as a web-token
+  client (`cloud.auth_mode` 1, `mqtt.possible` false), so the poll was its only source.
+- **Observed**, in three diagnostics of that printer (2.9.12 mid-print, 2.9.13-beta.1, 3.0.0-beta.7):
+  - **E6, the printer record:** `multi_color_box` is a single **object**, the first unit, on a printer with two. The same record has
+    two `multi_color_box_version` entries (`box_id` 0 and 1) and `max_box_num` 2.
+  - **E4, my printers:** the same printer's row has `multi_color_box` as an **array** of both units, each with its `id`, `model_id`
+    40002, four slots and its own `loaded_slot`. Mid-print the row read −1 for the first unit and 1 for the second (the second unit
+    was feeding) while E6 showed only the first unit, at −1.
+  - So PROTOCOL B §10 Q4 ("an object for one ACE and an array for several", of E6) is not what E6 does: E6 gives the first unit
+    whatever the count, and the array is E4's. Corrected in `anycubic-cloud-client` `docs/PROTOCOL.md` (§2.1, §2.3.10, Q4).
+  - 3.0 takes the unit list from E6 on every poll, whole. Without cloud MQTT the second unit therefore never exists. With it, the
+    second unit exists from a `multiColorBox` report until the next poll puts the one-unit list back.
+- **Expected:**
+  - **Every unit, every poll.** A cloud printer whose record gives a second unit away (more than one `multi_color_box_version`
+    entry, or more than one unit already known) has its units read from its E4 row on every poll: every unit with its slots, loaded
+    slot, temperature, humidity, drying and feed status, the fields E6 gives for the first. One E4 request a poll for the account,
+    not one a printer, and none for an account with no such printer.
+  - **E6 never takes a unit away.** A unit list naming fewer units than are known updates the units it names, by `id`, and keeps
+    the others: the merge rule PROTOCOL C §4.10 already gives for `getInfo`.
+  - **D12 stands.** Once the printer has reported a unit's loaded slot itself, a polled record does not put an older one back. A
+    client with no cloud MQTT has only the polled one, and uses it: D36's "which slot is feeding" reads the E4 row's `loaded_slot`
+    values, so a web-token install charges a print fed from the second unit to slots 5–8.
+  - **It can only add.** E4 failing, timing out, or lacking a readable row for the printer leaves the units as they were known and
+    does not fail the poll or mark anything unavailable.
+  - **On a clean install with no cloud MQTT**, the first refresh creates the second unit's device and its entities under D36's
+    existence rule, exactly as a `getInfo` report would have.
+- Data for tests (shapes from the report; ids there are redacted, use 0 and 1): E6 with `multi_color_box` an object for unit 0,
+  `multi_color_box_version` `[{"box_id": 0, …}, {"box_id": 1, …}]`, `max_box_num` 2; the E4 row with `multi_color_box` an array of
+  two units of `model_id` 40002, `loaded_slot` −1 and 1, and D36's slot colours for the second.
+- Each point needs a test that fails without it. Not reachable on the house's printer (one ACE): it stands on its tests and on the
+  tester, as D36 does.
+
+### D38. A colour that sits on exactly one reel is charged to it, and "PLA" is "PLA High Speed"
+- **Source.** hass-anycubic #51 on 2.9.13-beta.1 (diagnostics 2026-12-10): a job printed from slots 3, 4 and 6; slot 6 was charged
+  nothing and the first unit's reels took it all.
+- **Observed.** The job's materials, from its cloud record: `paint_index` 0 white `[255,255,255]` 0.66 g, 1 `[0,156,189]` 0 g,
+  2 black `[33,39,33]` 14.96 g, 3 green `[0,128,0]` 5.97 g, all `material_type` `PLA`. The reels, slots 1–8:
+  `[241,240,237]`, `[225,6,0]`, `[62,85,171]`, `[61,178,78]`, `[255,115,56]`, `[33,39,33]`, `[253,219,39]`, `[248,129,146]`, every
+  one `PLA High Speed`. Two things kept the black from slot 6, and 3.0 has both:
+  - The slicer names the plastic and the ACE names the product. D29 compares the two names whole, so `PLA` never equals
+    `PLA High Speed` and **no** colour on such a reel can match.
+  - D29 is all or nothing: the white and green match no reel, so the black, which matches exactly one, is not placed either.
+- **Expected:**
+  - **Materials match by family.** Wherever D29 compares a job material's name with a reel's, compare their families: the name up
+    to its first space, `+`, `-`, `_` or `/`, without case. `PLA`, `PLA High Speed`, `PLA+` and `pla-cf` are one family; `PETG` and
+    `PET` are two. A name missing on either side still matches, as in D29. Nothing else that reads a material (density, drying
+    profile, abrasive) changes.
+  - **A colour on exactly one reel is certain.** A job material with used > 0 whose colour and family match exactly one slot with a
+    reel in it is *pinned* to that slot. Two materials pinned to one slot pin neither.
+  - **When D29's whole mapping fails**, in this order:
+    1. The run's per-slot feed (D24) was seen on two or more slots **and** every pinned slot is among them: split by that feed, as
+       D36 says. Measured beats estimated.
+    2. Otherwise, if anything is pinned: each pinned material is charged to its slot at the slicer's share (its `filament_used`
+       over the job's total). The rest of the job is divided between the **other** slots the run was seen feeding from, in
+       proportion to that feed. With no other slot seen, each remaining material goes to the slot at its `paint_index` only if that
+       slot has a reel in it and no pinned material has taken it; otherwise that share is charged to no slot.
+    3. Otherwise as today (`paint_index`).
+  - An exact mapping (D29) still wins over all of this, and a single-material job is unchanged.
+- Worked from the job above (9075 mm), black's share = 14.96 / 21.59:
+  - seen feeding 300 mm from slot 3 and 2700 mm from slot 4 → slot 6 gets black's share; slots 3 and 4 get 10 % and 90 % of the rest;
+  - seen feeding from slots 3, 4 and 6 (1000, 3000, 6000 mm) → split 10/30/60 by feed;
+  - seen feeding from slot 4 only → slot 6 black's share, slot 4 the rest;
+  - never seen feeding → slot 6 black's share, white to slot 1, green to slot 4 (their `paint_index`, both with reels); with no reel
+    in slot 1 the white is charged nowhere.
+  In every case the shares sum to at most the job, and to exactly the job when nothing is left uncharged.
+- Each rule needs a test that fails without it.
+
+### D39. Elapsed time follows the printer, not the job list's own figure
+- **Source.** hass-anycubic #55 (Kobra S1, cloud and MQTT, 2.9.12). During a 6 h print `job_time_elapsed` read
+  `3 → 3358 → 4 → 3358 → 5 …`: the printer's counter over MQTT, and a constant 3358 min at every cloud refresh. After the job, MQTT
+  went quiet and it stayed at 3358. The printer's own counter ended at 369, the slicer's estimate. An earlier, shorter job showed
+  1393 the same way.
+- **Observed in 3.0 by reading:** a polled job takes its elapsed time from the job record's top-level `print_time`, and a poll
+  replaces every field the record has, so a pushed elapsed time is overwritten at each poll in the same way.
+- **Expected:**
+  - The job record's `settings` is the printer's last report as the cloud relays it. Where it has `print_time`, **that** is the
+    record's elapsed time, in preference to the top-level `print_time`.
+  - Once a pushed report has given this job's elapsed time, a polled record changes it only if the polled figure comes from
+    `settings.print_time` and is greater than the one held. Within one job, elapsed time never goes back and never jumps to the
+    top-level figure.
+  - When the job ends the last figure stays. A record with a different task id is a new job and starts from its own figure.
+  - A job never seen over MQTT (a web-token client) reads `settings.print_time` where the record has it, else the top-level figure
+    as today.
+  - `job_time_remaining` and the printer's lifetime `print_time_total_*` values are not part of this.
+- **Open.** That `settings.print_time` in the record tracks the printer correctly is taken from the 2.x library's reading of it,
+  not from this report: the reporter has been asked for a diagnostics file taken mid-print. If it shows otherwise, the second and
+  third points still hold and the first is dropped.
+- Tests: the series above must come out as `3, 4, 5, …, 369` and stay at 369 after the job; a restart mid-job followed by a poll
+  before any report; a new task id.
+
+### D40. No deprecated device-registry call on Home Assistant 2026.12
+- **Source.** hass-anycubic #54 (2.9.12 on Home Assistant 2026.12.2). 3.0.0-beta.7 was read against the device registry of
+  2026.12.2, where a device info is a dataclass and a device belongs to one config entry.
+- **Observed in 3.0 by reading** (each is logged by Home Assistant as a deprecated use by a custom integration, with the release
+  it stops working in):
+  - reading `DeviceInfo.__optional_keys__` to find out whether `via_device_id` exists (2027.12);
+  - `update()` on a device info to add the link to the printer (2027.12);
+  - unpacking a device info into `async_get_or_create` (2027.12);
+  - reading `DeviceEntry.config_entries` when a deselected printer's device is removed (2027.10);
+  - `async_update_device(remove_config_entry_id=…)` in the same place (2027.8).
+- **Expected.** On Home Assistant 2026.12 the log has no line from `homeassistant.helpers.frame` naming `anycubic_cloud` after: set
+  up of a cloud entry and of a LAN entry, entity creation for a printer with an ACE, deselecting a printer in the options, and a
+  DHCP discovery of a printer already set up. The integration still loads and behaves the same on the oldest release `hacs.json`
+  allows. An ACE's device stays linked to its printer's device on both.
+- Acceptance runs the upgrade test on 2026.12 and searches the log. Tests model whichever registry shape the installed Home
+  Assistant does not have.
