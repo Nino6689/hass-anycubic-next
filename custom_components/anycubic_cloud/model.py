@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
+import re
 from typing import TYPE_CHECKING, Any, Literal
 
 from anycubic_cloud_client import FirmwareProgress
@@ -190,12 +191,29 @@ def box_and_slot_for_feed(
     return position, feed.slot
 
 
-def _material_key(material: str | None) -> str:
-    """A material name compared loosely: case, spaces and a stray ``;`` do
-    not count (Beta 6, D26, D29)."""
+_FAMILY_END = re.compile(r"[ +\-_/]")
+
+
+def material_family(material: str | None) -> str:
+    """A material's family, for matching a job's material with a reel's
+    (Beta 8, D38): the name up to its first space, ``+``, ``-``, ``_`` or
+    ``/``, without case. ``PLA``, ``PLA High Speed``, ``PLA+`` and
+    ``pla-cf`` are one family; ``PETG`` and ``PET`` are two.
+
+    Surrounding spaces and a stray ``;`` do not count (Beta 6, D26, D29);
+    ``""`` for a missing name, which matches any.
+    """
     if not material:
         return ""
-    return "".join(ch for ch in material if ch != ";" and not ch.isspace()).lower()
+    name = material.replace(";", "").strip()
+    return _FAMILY_END.split(name, maxsplit=1)[0].lower()
+
+
+def _same_family(job_material: str | None, reel_material: str | None) -> bool:
+    """A name missing on either side matches (D29); otherwise the families
+    must be equal (D38)."""
+    job, reel = material_family(job_material), material_family(reel_material)
+    return not job or not reel or job == reel
 
 
 def _rgb(color: object) -> tuple[int, ...] | None:
@@ -207,6 +225,35 @@ def _rgb(color: object) -> tuple[int, ...] | None:
     return tuple(channels)
 
 
+def _wanted_paints(paints: Sequence[PaintInfo]) -> dict[int, PaintInfo]:
+    """The job's materials with filament, by ``paint_index`` (first wins)."""
+    wanted: dict[int, PaintInfo] = {}
+    for info in paints:
+        used = info.filament_used
+        if used is None or used <= 0 or info.paint_index < 0:
+            continue
+        wanted.setdefault(info.paint_index, info)
+    return wanted
+
+
+def _colour_hits(
+    info: PaintInfo, slots: Sequence[tuple[int, AceSlot]]
+) -> list[int] | None:
+    """The slots with a reel whose colour equals the material's exactly and
+    whose material is of its family; ``None`` when the material has no
+    colour."""
+    color = _rgb(info.paint_color)
+    if color is None:
+        return None
+    return [
+        index
+        for index, slot in slots
+        if slot.edit_status != SLOT_EDIT_EMPTY
+        and _rgb(slot.color) == color
+        and _same_family(info.material_type, slot.material)
+    ]
+
+
 def paint_slot_map(
     paints: Sequence[PaintInfo], slots: Sequence[tuple[int, AceSlot]]
 ) -> dict[int, int] | None:
@@ -214,45 +261,24 @@ def paint_slot_map(
 
     ``paints`` is the job's breakdown, ``slots`` the units' ``(slot index
     across units, slot)`` pairs (Beta 7, D36). A material goes to the slot
-    whose colour equals its
-    ``paint_color`` exactly and whose material matches ``material_type``
-    (loosely; an unnamed material on either side matches any); empty slots
-    are not candidates. Between two such slots, the one at ``paint_index``
-    wins if it is one of them.
+    whose colour equals its ``paint_color`` exactly and whose material is
+    of the same family as ``material_type`` (Beta 8, D38; an unnamed
+    material on either side matches any); empty slots are not candidates.
+    Between two such slots, the one at ``paint_index`` wins if it is one of
+    them.
 
     Returns ``{paint_index: slot index}`` only when every material with
     filament maps to exactly one slot and no two share one; otherwise
-    ``None`` (the caller splits by ``paint_index``).
+    ``None`` (the caller falls back, D36 and D38).
     """
-    wanted: dict[int, PaintInfo] = {}
-    for info in paints:
-        used = info.filament_used
-        if used is None or used <= 0 or info.paint_index < 0:
-            continue
-        wanted.setdefault(info.paint_index, info)
+    wanted = _wanted_paints(paints)
     if not wanted:
         return None
-    usable = [
-        (index, slot)
-        for index, slot in slots
-        if slot.edit_status != SLOT_EDIT_EMPTY and _rgb(slot.color) is not None
-    ]
     mapping: dict[int, int] = {}
     for paint_index, info in wanted.items():
-        color = _rgb(info.paint_color)
-        if color is None:
+        hits = _colour_hits(info, slots)
+        if hits is None:
             return None
-        material = _material_key(info.material_type)
-        hits = [
-            index
-            for index, slot in usable
-            if _rgb(slot.color) == color
-            and (
-                not material
-                or not _material_key(slot.material)
-                or _material_key(slot.material) == material
-            )
-        ]
         if len(hits) > 1 and paint_index in hits:
             hits = [paint_index]
         if len(hits) != 1:
@@ -261,6 +287,24 @@ def paint_slot_map(
     if len(set(mapping.values())) != len(mapping):
         return None
     return mapping
+
+
+def paint_slot_pins(
+    paints: Sequence[PaintInfo], slots: Sequence[tuple[int, AceSlot]]
+) -> dict[int, int]:
+    """The job's materials that are certain of their slot (Beta 8, D38).
+
+    A material with filament whose colour and family match exactly one slot
+    with a reel in it is *pinned* to that slot, ``{paint_index: slot
+    index}``. Two materials pinned to one slot pin neither.
+    """
+    pins: dict[int, int] = {}
+    for paint_index, info in _wanted_paints(paints).items():
+        hits = _colour_hits(info, slots)
+        if hits is not None and len(hits) == 1:
+            pins[paint_index] = hits[0]
+    taken = list(pins.values())
+    return {index: slot for index, slot in pins.items() if taken.count(slot) == 1}
 
 
 def _box_position(boxes: tuple[AceBox, ...], number: int) -> int | None:
@@ -509,7 +553,6 @@ class Printer:
     box report (LAN or cloud MQTT), kept over a cloud refresh (D12)."""
     ace_feed_seen: bool = False
     """An ACE has reported feeding since setup: the printer has an ACE."""
-
     # -- identity ----------------------------------------------------------
 
     @property
@@ -935,16 +978,10 @@ class Printer:
         total = sum(grams.values())
         return {index: value / total for index, value in grams.items()} if total else {}
 
-    @property
-    def job_slot_map(self) -> dict[int, int] | None:
-        """``{paint_index: slot index}`` for a job of several materials,
-        by colour and material (Beta 6, D29); ``None`` when that is not a
-        clean one-to-one match."""
-        if len(self.job_paint_shares) < 2:
-            return None
-        # Every slot of the first two units, by its index across units
-        # (Beta 7, D36).
-        slots = [
+    def _slots_across_units(self) -> list[tuple[int, AceSlot]]:
+        """Every slot of the first two units, by its index across units
+        (Beta 7, D36)."""
+        return [
             (
                 number * SLOTS_PER_BOX
                 + (slot.index if slot.index is not None else position),
@@ -954,9 +991,26 @@ class Printer:
             if (box := self.ace_box(number)) is not None
             for position, slot in enumerate(box.slots)
         ]
+
+    @property
+    def job_slot_map(self) -> dict[int, int] | None:
+        """``{paint_index: slot index}`` for a job of several materials,
+        by colour and material family (Beta 6, D29; Beta 8, D38); ``None``
+        when that is not a clean one-to-one match."""
+        if len(self.job_paint_shares) < 2:
+            return None
+        slots = self._slots_across_units()
         if not slots:
             return None
         return paint_slot_map(self.job_paints, slots)
+
+    @property
+    def job_slot_pins(self) -> dict[int, int]:
+        """``{paint_index: slot index}`` for the materials of a job of
+        several that sit on exactly one reel (Beta 8, D38)."""
+        if len(self.job_paint_shares) < 2:
+            return {}
+        return paint_slot_pins(self.job_paints, self._slots_across_units())
 
     @property
     def job_image_url(self) -> str | None:
