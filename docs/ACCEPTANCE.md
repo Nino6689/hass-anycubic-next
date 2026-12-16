@@ -1082,3 +1082,32 @@ setting `DeviceInfo['connections']` by key. Tests in `tests/test_beta8.py`:
   `test_d40_deselected_printer_device_removed`.
 - Run in full on Home Assistant 2025.10.0 (the oldest `hacs.json` allows), 2026.2.3 and 2026.10.4 (CI's two) and 2026.12.2: 562
   passed on each.
+
+### Beta 8 acceptance — 2026-12-16, `clean/beta8` @ `de87621` with `anycubic-lan` 0.1.3 and `anycubic-cloud-client` `clean/beta8` @ `78c75a2`
+
+**Method.** The upgrade test over a fresh snapshot of the live install (3.0.0b7, 149 entities, three devices including a second-ACE
+device that never reports), Home Assistant **2026.12.2** (the harness moved up from 2026.11.3 to match the house), the real Kobra S1 in
+LAN Mode with one ACE Pro, idle, `--actuate`. The same test on 3.0.0b7 as a control. Two probes for D40's situations the upgrade test
+does not reach. The #51 reporter's own cloud records read with the library branch. 21 mutations of the new code. Similarity and the
+secret scan.
+
+- The entry loads; data, options, devices and the filament ledger are unchanged, no entity id changed and none was added. **All 117
+  compared entities match live** in value and unit. Actuation (light off/on, part fan 20 % → 0) matches live as a witness.
+- **D40:** 3.0.0b7 logs **four** deprecated uses at set-up on 2026.12.2 and a fifth when a deselected printer's device is removed;
+  this build logs **none**, in set-up, in a DHCP discovery of the configured printer (still refused as already configured; an unknown
+  printer is still offered) and in removing a deselected printer and its ACE (both removed, the others kept). The ACE devices stay
+  linked to the printer. The house's entry is a cloud entry in LAN Mode, so a **LAN-only** entry stands on the tests.
+- **D37:** not reachable here: one ACE, LAN Mode on, and the snapshot's cloud sign-in expired on 2026-11-15, so **no cloud poll ran**.
+  With the reporter's records (ids 0 and 1 put back, the diagnostics redact them) the library reads one unit from E6 and says it gives
+  a second away, and both units from the E4 row with the second one's loaded slot 1. The rest stands on the tests and on the tester.
+- **D38, D39:** no print was run and no cloud job was polled; they stand on their tests. D39's 'Open' note is still open.
+- **Mutations:** 20 of 21 caught at `da09f76`. The survivor (the rest of a job shared with a pinned slot) was sent back as B8-A1 and
+  closed by two tests in `de87621`: 21 of 21. The suite passes locally (565) and in CI.
+- Similarity unchanged (integration 40/12/7: the error-code table, filament densities and imports; at most 7 in the files this beta
+  changed), compared against 2.x including its own fixes for the same reports. The secret scan found 0 hits in 145 files.
+
+**Before release.** `manifest.json` still pins `anycubic-cloud-client==0.1.4`, which has no `has_several_ace_units`: with it every cloud
+poll would raise. Release the library (0.1.5), then move the pin in `manifest.json` and `requirements_test.txt` (now on the
+`clean/beta8` branch, which must stay until then). Do not ship this tree before that.
+
+**Result: Beta 8 accepted, not releasable until the pin moves.** Merged next #16 (`8c947ad`) and cloud-client #7 (`3108f6a`).
