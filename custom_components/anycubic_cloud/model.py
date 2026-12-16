@@ -370,6 +370,18 @@ class PrinterIdentity:
     """The cloud's printer key (cloud MQTT topics); never logged."""
 
 
+def polled_elapsed(job: CloudJob) -> tuple[float | None, bool]:
+    """THE ONE PLACE a polled job record's elapsed minutes are chosen
+    (Beta 8, D39): the printer's last report as the cloud relays it,
+    ``settings.print_time``, in preference to the record's own top-level
+    ``print_time``. The flag says the figure came from ``settings``.
+    """
+    settings = job.settings
+    if settings is not None and settings.print_time is not None:
+        return settings.print_time, True
+    return job.print_time, False
+
+
 def lan_job_from_cloud(job: CloudJob, detail: JobDetail | None) -> Job:
     """The cloud job-list record in the job shape the rest of the model reads.
 
@@ -383,7 +395,7 @@ def lan_job_from_cloud(job: CloudJob, detail: JobDetail | None) -> Job:
         progress=job.progress,
         current_layer=settings.curr_layer if settings else None,
         total_layers=settings.total_layers if settings else None,
-        print_time=job.print_time,
+        print_time=polled_elapsed(job)[0],
         remain_time=job.remain_time,
         supplies_usage=settings.supplies_usage if settings else None,
         pause=bool(job.pause) if job.pause is not None else None,
@@ -553,6 +565,52 @@ class Printer:
     box report (LAN or cloud MQTT), kept over a cloud refresh (D12)."""
     ace_feed_seen: bool = False
     """An ACE has reported feeding since setup: the printer has an ACE."""
+    elapsed_task: int | None = None
+    """The job whose elapsed time the printer itself has given: a pushed
+    report, or a polled record's ``settings`` (Beta 8, D39). Until the job
+    changes, a polled figure moves it only from ``settings`` and forward."""
+
+    def polled_elapsed_time(
+        self, task_id: int | None, figure: float | None, from_settings: bool
+    ) -> float | None:
+        """The elapsed minutes a polled job record leaves (Beta 8, D39);
+        ``None`` keeps the figure held.
+
+        A new job starts from its own figure. Within one job the time never
+        goes back, and once the printer has given it (a pushed report or
+        ``settings``) the record's top-level figure no longer counts.
+        """
+        previous = self.state.job
+        if (
+            previous is None
+            or task_id is None
+            or previous.task_id is None
+            or previous.task_id != task_id
+        ):
+            self.elapsed_task = task_id if from_settings else None
+            return figure
+        held = previous.print_time
+        if figure is None:
+            return None
+        if self.elapsed_task == task_id:
+            return figure if from_settings and (held is None or figure > held) else None
+        if from_settings:
+            self.elapsed_task = task_id  # the printer's own figure from now on
+            return figure
+        return figure if held is None or figure >= held else None
+
+    def pushed_elapsed_time(self, task_id: int | None, figure: float) -> float | None:
+        """The elapsed minutes a pushed report of the known job leaves
+        (Beta 8, D39); ``None`` keeps the figure held. The printer's counter
+        replaces a figure from the record's top level, and never goes back.
+        """
+        previous = self.state.job
+        held = previous.print_time if previous is not None else None
+        if self.elapsed_task == task_id and held is not None and figure < held:
+            return None
+        self.elapsed_task = task_id
+        return figure
+
     # -- identity ----------------------------------------------------------
 
     @property

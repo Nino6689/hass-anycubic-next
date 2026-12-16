@@ -33,6 +33,7 @@ from .model import (
     lan_job_from_cloud,
     merge_cloud_job,
     note_printer_report,
+    polled_elapsed,
 )
 
 if TYPE_CHECKING:
@@ -178,6 +179,11 @@ def apply_job(printer: Printer, job: CloudJob | None, detail: JobDetail | None) 
             )
     cloud.failure_reason = job.reason
     new = lan_job_from_cloud(job, detail)
+    figure, from_settings = polled_elapsed(job)
+    new = replace(
+        new,
+        print_time=printer.polled_elapsed_time(new.task_id, figure, from_settings),
+    )
     printer.state = replace(
         printer.state, job=merge_cloud_job(printer.state.job, new, polled=True)
     )
@@ -257,6 +263,11 @@ def _apply_print(printer: Printer, cloud: CloudData, update: PrintUpdate) -> Non
     if update.applies_to(job_id):
         changes = update.job or Job()
         changes = replace(changes, task_id=None)
+        if changes.print_time is not None:
+            changes = replace(
+                changes,
+                print_time=printer.pushed_elapsed_time(job_id, changes.print_time),
+            )
         if update.job_status is not None:
             status = PrintStatus(int(update.job_status))
             changes = replace(changes, print_status=status, print_status_raw=status)
