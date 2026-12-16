@@ -568,8 +568,10 @@ async def test_d29_job_charged_to_the_slots_holding_its_colours(
 async def test_d29_no_clean_match_splits_by_paint_index(
     hass: HomeAssistant, cloud: FakeCloud
 ) -> None:
+    # No colour sits on a reel: since Beta 8 (D38) a colour on exactly one
+    # reel would be pinned to it (tests/test_beta8.py).
     cloud.jobs = [
-        cp.job(slice_param=_slice(_paint(0, 30, PINK3), _paint(1, 10, (1, 2, 3))))
+        cp.job(slice_param=_slice(_paint(0, 30, (4, 5, 6)), _paint(1, 10, (1, 2, 3))))
     ]
     entry = await _cloud(hass)
     await _finish(hass, entry, cloud)
@@ -1000,7 +1002,9 @@ async def test_d29_a_changed_breakdown_drops_the_old_slot_map(
     hass: HomeAssistant, cloud: FakeCloud
 ) -> None:
     """A later breakdown with another material that no slot holds: the old
-    match is not used (it would not cover it); split by paint_index."""
+    match is not used (it would not cover it). Since Beta 8 (D38) the two
+    colours on a reel each are pinned to it and the rest goes to the slot
+    seen feeding (slot 1, the fake ACE's loaded slot)."""
     cloud.jobs = [
         cp.job(slice_param=_slice(_paint(0, 30, PINK3), _paint(1, 10, WHITE)))
     ]
@@ -1017,10 +1021,10 @@ async def test_d29_a_changed_breakdown_drops_the_old_slot_map(
     await _poll(entry)
     await _settle(hass)
     await _finish(hass, entry, cloud)
-    assert _used(entry, 0) == _grams(30 / 80)
-    assert _used(entry, 1) == _grams(10 / 80)
-    assert _used(entry, 2) == _grams(40 / 80)
-    assert _used(entry, 3) == 0.0
+    assert _used(entry, 3) == _grams(30 / 80)
+    assert _used(entry, 0) == _grams(10 / 80)
+    assert _used(entry, 1) == _grams(40 / 80)
+    assert _used(entry, 2) == 0.0
 
 
 async def test_d31_negative_price_is_a_credit(

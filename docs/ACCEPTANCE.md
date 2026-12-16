@@ -932,6 +932,30 @@ same behaviour in all four, found by reading 3.0.0-beta.7 and, for D37, from a t
 - Each point needs a test that fails without it. Not reachable on the house's printer (one ACE): it stands on its tests and on the
   tester, as D36 does.
 
+**Fixed in anycubic-cloud-client@07dc476 (clean/beta8, PR #7) and hass-anycubic-next@9f2ee10.** The library reads the E4 row's
+`multi_color_box` (`PrinterSummary.ace_units`, every unit parsed as E6's are) and says when E6 gives a second unit away
+(`PrinterDetail.has_several_ace_units`, more than one `multi_color_box_version` entry). The integration merges both by `id`. Tests in
+`tests/test_beta8.py` (and the library's `tests/test_beta8.py` for the parsing), each shown to fail without its part of the fix:
+- Every unit, every poll; one E4 request a poll for the account, none without such a printer: **Fixed in hass-anycubic-next@9f2ee10.**
+  Tests `test_d37_one_printer_list_request_per_poll_per_account` (two such printers, one E4 a poll, one E6 each),
+  `test_d37_no_printer_list_request_without_a_second_unit`, `test_d37_more_than_one_unit_known_reads_the_list`.
+- E6 never takes a unit away: **Fixed in hass-anycubic-next@9f2ee10.** Test `test_d37_the_record_never_takes_a_unit_away` (unit 0
+  updated by `id`, unit 1 kept, places kept); boxes without an `id` cannot be matched and are still replaced whole
+  (`test_d37_boxes_without_ids_are_replaced_whole`).
+- D12 stands; a client without cloud MQTT uses the row's `loaded_slot`: **Fixed in hass-anycubic-next@9f2ee10.** Test
+  `test_d37_d12_stands` (the row's −1/1 makes slot 6 the feeding slot; a printer report of slot 3 on the second unit is not put back by
+  the next row).
+- It can only add: **Fixed in hass-anycubic-next@9f2ee10.** Tests `test_d37_the_list_can_only_add` (cloud error, timeout, no row for the
+  printer, a row without units: units as known, E6 still updates unit 0, the poll succeeds, no slot entity unavailable) and
+  `test_d37_failed_list_on_a_clean_install_fails_nothing`.
+- A clean install with no cloud MQTT: **Fixed in hass-anycubic-next@9f2ee10.** Test
+  `test_d37_clean_install_first_refresh_creates_the_second_unit` (a web-token entry: after the first refresh the `…-ace1` device exists
+  as an ACE 2 Pro with `ace_slot_5`–`ace_slot_8` and exactly the slot 1–4 families on it), and
+  `test_d37_web_token_print_from_the_second_unit_charged_to_slots_5_to_8` (a print fed from the second unit's slot 2 is charged to store
+  key `"5"`, and nothing else).
+- Not changed: no unique id, device identifier, store key or state format. A cloud MQTT `getInfo` naming every unit still replaces the
+  list whole, as anycubic-lan applies it.
+
 ### D38. A colour that sits on exactly one reel is charged to it, and "PLA" is "PLA High Speed"
 - **Source.** hass-anycubic #51 on 2.9.13-beta.1 (diagnostics 2026-12-10): a job printed from slots 3, 4 and 6; slot 6 was charged
   nothing and the first unit's reels took it all.
@@ -967,6 +991,29 @@ same behaviour in all four, found by reading 3.0.0-beta.7 and, for D37, from a t
   In every case the shares sum to at most the job, and to exactly the job when nothing is left uncharged.
 - Each rule needs a test that fails without it.
 
+**Fixed in hass-anycubic-next@8c133b0.** Tests in `tests/test_beta8.py`, each shown to fail without its rule:
+- Materials match by family: `material_family()` (surrounding spaces and a stray `;` still do not count, D26/D29), used only by D29's
+  comparison. Tests `test_d38_material_family`, `test_d38_families_match_in_the_exact_mapping` (`PLA` → `PLA High Speed`; `PETG` ≠
+  `PET`; a missing name matches), `test_d38_family_only_where_d29_compares` (density, drying profile and abrasive still read the whole
+  name).
+- A colour on exactly one reel is pinned; two pinned to one slot pin neither: tests `test_d38_pins`,
+  `test_d38_two_materials_pinned_to_one_slot_pin_neither`, `test_d38_two_pinned_to_one_slot_fall_back_to_paint_index`. Pins are taken
+  while the job runs, dropped with a changed breakdown and carried by the other-source merge (`test_d38_a_changed_breakdown_drops_the_old_pins`,
+  `test_d38_pins_survive_the_other_source_merge`).
+- The three rules in order, with the item's job (9075 mm, black's share 14.96/21.59): `test_d38_case_1_feed_beside_the_pinned_slot`
+  (slot 6 black's share, slots 3 and 4 10 %/90 % of the rest), `test_d38_case_2_feed_on_every_slot_wins` (10/30/60 by feed),
+  `test_d38_case_3_feed_on_one_other_slot`, `test_d38_case_4_never_seen_feeding` (white to slot 1, green to slot 4),
+  `test_d38_case_4_without_a_reel_in_slot_1` (the white charged nowhere), `test_d38_paint_index_taken_by_a_pinned_material`. Every case
+  checks that the shares sum to at most the job, and to the job when nothing is left uncharged.
+- The rest goes to the *other* slots seen feeding, never a pinned one (B8-A1, acceptance request on #16): no behaviour change;
+  `test_d38_feed_only_on_the_pinned_slot` (seen feeding 5000 mm from slot 6 alone: slot 6 gets black's share only, white to slot 1,
+  green to slot 4) and `test_d38_rest_to_the_unpinned_slot_alone` (green pinned to slot 4, never seen feeding; feed on slots 6 and 3:
+  the white goes to slot 3 alone, slot 6 gets black's share only). Both fail when the rest is shared with the pinned slots.
+- An exact mapping still wins and a single-material job is unchanged: `test_d38_exact_mapping_still_wins`,
+  `test_d38_single_material_job_unchanged`.
+- Two Beta 6 tests charged a job with one colour on one reel by `paint_index`; they now expect D38's split
+  (`test_d29_a_changed_breakdown_drops_the_old_slot_map`) or use colours no reel holds (`test_d29_no_clean_match_splits_by_paint_index`).
+
 ### D39. Elapsed time follows the printer, not the job list's own figure
 - **Source.** hass-anycubic #55 (Kobra S1, cloud and MQTT, 2.9.12). During a 6 h print `job_time_elapsed` read
   `3 → 3358 → 4 → 3358 → 5 …`: the printer's counter over MQTT, and a constant 3358 min at every cloud refresh. After the job, MQTT
@@ -990,6 +1037,19 @@ same behaviour in all four, found by reading 3.0.0-beta.7 and, for D37, from a t
 - Tests: the series above must come out as `3, 4, 5, …, 369` and stay at 369 after the job; a restart mid-job followed by a poll
   before any report; a new task id.
 
+**Fixed in anycubic-cloud-client@07dc476 (`JobSettings.print_time`) and hass-anycubic-next@71ab896.** The preference for
+`settings.print_time` over the top-level figure is in one place, `model.polled_elapsed()`; dropping the first point means changing that
+function alone. Tests in `tests/test_beta8.py`, each shown to fail without its part:
+- `settings.print_time` preferred: `test_d39_restart_mid_job_then_a_poll_before_any_report` (120 from `settings` beside 3358).
+- A pushed figure is changed by a poll only from `settings` and forward; never back, never the top-level figure:
+  `test_d39_the_reported_series` (the item's series reads 3, 4, 5, …, 369, through the libraries' parsers, with refreshes both without
+  `settings.print_time` and with it lagging) and `test_d39_through_home_assistant` (the sensor).
+- The last figure stays after the job; a new task id starts from its own figure: `test_d39_the_reported_series` (369 after the job,
+  whatever the record says), `test_d39_a_new_task_id_starts_from_its_own_figure`.
+- A job never seen over MQTT: `test_d39_a_job_never_seen_over_mqtt`, `test_d39_restart_mid_job_without_settings_figure` (the top-level
+  figure as today until the printer gives its own).
+- `job_time_remaining` and the lifetime totals are untouched: `test_d39_remaining_time_and_lifetime_untouched`.
+
 ### D40. No deprecated device-registry call on Home Assistant 2026.12
 - **Source.** hass-anycubic #54 (2.9.12 on Home Assistant 2026.12.2). 3.0.0-beta.7 was read against the device registry of
   2026.12.2, where a device info is a dataclass and a device belongs to one config entry.
@@ -1006,3 +1066,19 @@ same behaviour in all four, found by reading 3.0.0-beta.7 and, for D37, from a t
   allows. An ACE's device stays linked to its printer's device on both.
 - Acceptance runs the upgrade test on 2026.12 and searches the log. Tests model whichever registry shape the installed Home
   Assistant does not have.
+
+**Fixed in hass-anycubic-next@4cdfee9.** A device info is built whole from plain fields (`entity.device_fields`): its field names come
+from `dataclasses.fields()` on 2026.12 and from the TypedDict keys before; it is never updated, indexed or unpacked; the printer's
+device is registered from the plain fields; a deselected printer's device is recognised by `config_entry_id` where a device has one
+entry, `config_entries` and `remove_config_entry_id` only where it does not. A sixth use was found on 2026.12 and removed with them:
+setting `DeviceInfo['connections']` by key. Tests in `tests/test_beta8.py`:
+- `test_d40_no_deprecated_use_reported`: on the installed Home Assistant, set-up of a cloud entry (two printers, one with two ACE units)
+  and of a LAN entry with two ACE units, entity creation, deselecting a printer and a DHCP discovery of a printer already set up log
+  nothing from `homeassistant.helpers.frame` naming this integration; the ACE devices hang off their printer's device. It fails on
+  2026.12.2 with 3.0.0-beta.7's `entity.py` or `__init__.py` (the reports above).
+- The shapes the installed release lacks: `test_d40_device_info_fields_of_every_shape`,
+  `test_d40_device_info_built_whole_in_the_other_shape` (a dataclass device info that fails on any mapping use or TypedDict key read;
+  `via_device` before 2026.9), `test_d40_the_owner_of_a_device_in_every_shape`, `test_d40_the_installed_shape`,
+  `test_d40_deselected_printer_device_removed`.
+- Run in full on Home Assistant 2025.10.0 (the oldest `hacs.json` allows), 2026.2.3 and 2026.10.4 (CI's two) and 2026.12.2: 562
+  passed on each.
