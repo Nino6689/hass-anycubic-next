@@ -115,6 +115,9 @@ class _RunningJob:
     pins: dict[int, int] = field(default_factory=dict)
     """``{paint_index: slot}`` of the materials that sat on exactly one reel
     while it ran (Beta 8, D38)."""
+    breakdown: tuple[tuple[object, ...], ...] = ()
+    """Each material's index, colour, name and grams: the breakdown the
+    mapping and pins were found for."""
     fed: dict[int, float] = field(default_factory=dict)
     """Millimetres each slot (0-based) fed while the length rose (Beta 4, D24)."""
     slot: int | None = None
@@ -191,6 +194,19 @@ class SpoolEntry:
             "remaining_percent": self.remaining_percent,
             "spool_price_per_kg": self.spool_price_per_kg,
         }
+
+
+def _breakdown(printer: Printer) -> tuple[tuple[object, ...], ...]:
+    """What identifies a job's per-material breakdown (D29, D38)."""
+    return tuple(
+        (
+            info.paint_index,
+            tuple(info.paint_color) if info.paint_color is not None else None,
+            info.material_type,
+            info.filament_used,
+        )
+        for info in printer.job_paints
+    )
 
 
 def _split_unmapped(printer: Printer, running: _RunningJob) -> dict[int, float]:
@@ -501,8 +517,11 @@ class FilamentLedger:
             elif job_id is not None and running.job_id is None:
                 running.job_id = job_id  # the number arrived later (G9)
             if shares := printer.job_paint_shares:
-                if shares.keys() != running.shares.keys():
-                    # Another breakdown: match afresh.
+                breakdown = _breakdown(printer)
+                if breakdown != running.breakdown:
+                    # Another breakdown, even under the same indexes: match
+                    # afresh.
+                    running.breakdown = breakdown
                     running.slot_map = None
                     running.pins = {}
                 running.shares = shares
@@ -565,6 +584,7 @@ class FilamentLedger:
                     running.shares = other.shares
                     running.slot_map = other.slot_map
                     running.pins = other.pins
+                    running.breakdown = other.breakdown
 
     def _charge(
         self,

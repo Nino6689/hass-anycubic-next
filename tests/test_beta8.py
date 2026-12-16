@@ -793,6 +793,26 @@ async def test_d38_a_changed_breakdown_drops_the_old_pins(
     assert running.pins == {}
 
 
+async def test_d38_a_revised_breakdown_under_the_same_indexes_drops_old_pins(
+    ledger: FilamentLedger,
+) -> None:
+    """Black at index 0 replaced by a colour no reel holds: its old slot 6 pin
+    is not kept, and the job is charged by ``paint_index`` instead."""
+    printer = _painted(_info(0, 10, BLACK), _info(1, 10, CYAN))
+    _run(ledger, printer, _boxes(-1, -1), _job(0))
+    running = ledger._running[(PID, "lan")]
+    assert running.pins == {0: 5}
+    printer.paints = (_info(0, 10, WHITE), _info(1, 10, CYAN))
+    _run(
+        ledger,
+        printer,
+        _job(JOB_LENGTH),
+        _job(JOB_LENGTH, **FINISHED),
+    )
+    assert 5 not in _used(ledger)
+    _assert_used(ledger, {0: JOB_LENGTH * 0.5, 1: JOB_LENGTH * 0.5})
+
+
 # == D39: elapsed time follows the printer ============================================
 
 TOP_LEVEL = 3358
