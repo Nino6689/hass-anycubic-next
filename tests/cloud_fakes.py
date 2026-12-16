@@ -90,6 +90,9 @@ class FakeCloud:
         """Refuse a client built with a stored session (PROTOCOL A §5.3)."""
         self.printer_errors: dict[int, Exception] = {}
         self.list_error: Exception | None = None
+        self.rows: dict[int, dict[str, Any]] | None = None
+        """The printer list's rows (E4), when they differ from the records."""
+        self.list_reads = 0
         self.order_error: Exception | None = None
         self.camera: dict[str, Any] | Exception = cp.camera_reply()
         self.exchanged_tokens: TokenState | None = None
@@ -214,9 +217,12 @@ class FakeClient:
     # -- reads --------------------------------------------------------------
 
     async def get_printers(self) -> list[PrinterSummary]:
+        self.cloud.list_reads += 1
         if self.cloud.list_error is not None:
             raise self.cloud.list_error
-        return [PrinterSummary.from_data(p) for p in self.cloud.printers.values()]
+        rows = self.cloud.rows
+        records = rows if rows is not None else self.cloud.printers
+        return [PrinterSummary.from_data(p) for p in records.values()]
 
     async def get_printer(self, printer_id: int) -> PrinterDetail:
         self.cloud.printer_reads += 1
