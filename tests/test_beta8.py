@@ -699,6 +699,59 @@ async def test_d38_case_4_without_a_reel_in_slot_1(ledger: FilamentLedger) -> No
     assert sum(_used(ledger).values()) < _grams(JOB_LENGTH)
 
 
+async def test_d38_feed_only_on_the_pinned_slot(ledger: FilamentLedger) -> None:
+    """Seen feeding 5000 mm from slot 6 only, the pinned slot: slot 6 gets
+    black's share and no more; white and green go to slots 1 and 4 by
+    ``paint_index``. The rest is never shared with a pinned slot (B8-A1)."""
+    printer = _painted(*REPORT_JOB)
+    _run(
+        ledger,
+        printer,
+        _boxes(-1, 1),
+        _job(0),
+        _job(5000),
+        _boxes(-1, -1),
+        _job(JOB_LENGTH),
+        _job(JOB_LENGTH, **FINISHED),
+    )
+    assert ledger._running == {}
+    _assert_used(
+        ledger,
+        {
+            5: JOB_LENGTH * SHARE[2],
+            0: JOB_LENGTH * SHARE[0],
+            3: JOB_LENGTH * SHARE[3],
+        },
+    )
+
+
+async def test_d38_rest_to_the_unpinned_slot_alone(ledger: FilamentLedger) -> None:
+    """Green pinned to slot 4, never seen feeding; feed seen on slot 6
+    (black's) and slot 3 (unpinned): the rest, white, goes to slot 3 alone,
+    and slot 6 gets only black's share (B8-A1)."""
+    green_on_reel = _info(3, 5.97, REELS[3])
+    printer = _painted(REPORT_JOB[0], REPORT_JOB[1], REPORT_JOB[2], green_on_reel)
+    _run(
+        ledger,
+        printer,
+        _boxes(2, -1),
+        _job(0),
+        _job(1000),
+        _boxes(-1, 1),
+        _job(JOB_LENGTH),
+        _job(JOB_LENGTH, **FINISHED),
+    )
+    assert printer.job_slot_map is None  # the white sits on no reel
+    _assert_used(
+        ledger,
+        {
+            5: JOB_LENGTH * SHARE[2],
+            3: JOB_LENGTH * SHARE[3],
+            2: JOB_LENGTH * SHARE[0],
+        },
+    )
+
+
 async def test_d38_paint_index_taken_by_a_pinned_material(
     ledger: FilamentLedger,
 ) -> None:

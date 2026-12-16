@@ -1005,6 +1005,10 @@ same behaviour in all four, found by reading 3.0.0-beta.7 and, for D37, from a t
   `test_d38_case_3_feed_on_one_other_slot`, `test_d38_case_4_never_seen_feeding` (white to slot 1, green to slot 4),
   `test_d38_case_4_without_a_reel_in_slot_1` (the white charged nowhere), `test_d38_paint_index_taken_by_a_pinned_material`. Every case
   checks that the shares sum to at most the job, and to the job when nothing is left uncharged.
+- The rest goes to the *other* slots seen feeding, never a pinned one (B8-A1, acceptance request on #16): no behaviour change;
+  `test_d38_feed_only_on_the_pinned_slot` (seen feeding 5000 mm from slot 6 alone: slot 6 gets black's share only, white to slot 1,
+  green to slot 4) and `test_d38_rest_to_the_unpinned_slot_alone` (green pinned to slot 4, never seen feeding; feed on slots 6 and 3:
+  the white goes to slot 3 alone, slot 6 gets black's share only). Both fail when the rest is shared with the pinned slots.
 - An exact mapping still wins and a single-material job is unchanged: `test_d38_exact_mapping_still_wins`,
   `test_d38_single_material_job_unchanged`.
 - Two Beta 6 tests charged a job with one colour on one reel by `paint_index`; they now expect D38's split
