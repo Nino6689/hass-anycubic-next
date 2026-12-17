@@ -1034,6 +1034,7 @@ same behaviour in all four, found by reading 3.0.0-beta.7 and, for D37, from a t
 - **Open.** That `settings.print_time` in the record tracks the printer correctly is taken from the 2.x library's reading of it,
   not from this report: the reporter has been asked for a diagnostics file taken mid-print. If it shows otherwise, the second and
   third points still hold and the first is dropped.
+  **Settled 2026-12-17 by that file (see D42): it does, and the first point stands.**
 - Tests: the series above must come out as `3, 4, 5, …, 369` and stay at 369 after the job; a restart mid-job followed by a poll
   before any report; a new task id.
 
@@ -1112,7 +1113,11 @@ poll would raise. `anycubic-cloud-client` 0.1.5 was released from `7841a9f` (the
 
 **Result: Beta 8 accepted.** Merged next #16 (`8c947ad`) and cloud-client #7 (`3108f6a`); `anycubic-cloud-client` 0.1.5 released.
 
-## For the ReSpool integration (D41)
+## Beta 9 — the ReSpool contract, and a report from 2.9.13-beta.2 (D41–D42)
+
+D41 is for the ReSpool integration. D42 is a report from 2.9.13-beta.2, fixed in 2.x for 2.9.13-beta.3 (with
+`anycubic-cloud-api` 0.4.40); 3.0 has the same behaviour, found by reading 3.0.0-beta.8.
+
 
 ### D41. A per-slot usage contract that another integration can rely on
 - **Source.** The ReSpool Home Assistant integration (`respool`, MIT, a separate project by the same author) keeps a spool
@@ -1134,3 +1139,41 @@ poll would raise. `anycubic-cloud-client` 0.1.5 was released from `7841a9f` (the
   `{device_id, slot, grams, sku, job_id}` (`device_id` of the ACE's device). Not required for D41 to pass.
 - Acceptance: on the upgrade test, `ace_slot_N_filament_used` exists for each slot with the 2.x unique id, rises by the charged
   grams after a finished job, and setting `number.…_spool_weight` through the service changes `ace_slot_N_filament_remaining`.
+
+### D42. A job list figure longer than the job has existed is unknown, not elapsed time
+- **Source.** hass-anycubic #55, second report (Kobra S1, cloud and MQTT, 2.9.13-beta.2, a diagnostics file taken mid-print).
+  While the printer heated for a new job, `job_time_elapsed` read 967. When printing began it dropped to 2 and counted up
+  correctly. The job list in that file, newest first:
+
+  | `print_status` | top-level `print_time` | `settings.print_time` | `create_time` to `end_time` |
+  |---|---|---|---|
+  | 1 (printing, minute 4) | 967 | 4 | still running |
+  | 2 | 1571 | 368 | 378 min |
+  | 2 | 1561 | 368 | 380 min |
+  | 2 | 1184 | 368 | 379 min |
+  | 2 | 3358 | 369 | 380 min |
+  | 2 | 369 | 369 | 380 min |
+  | 2 | 51 | 51 | 58 min |
+  | 2 | 264 | 264 | 271 min |
+
+  On this printer the top-level figure is sometimes right and sometimes several times the job's whole life, while
+  `settings.print_time` is right in every record. **This settles D39's open point:** `settings.print_time` tracks the printer, and
+  D39's first point stands.
+- **Observed in 3.0 by reading:** until the record's `settings` carries `print_time` (the printer has not yet reported on the job,
+  as while it heats), a polled job that is new takes the top-level figure as it stands. 3.0 therefore shows the same 967 until
+  `settings.print_time` or a pushed report arrives, after which D39 corrects it.
+- **Expected:**
+  - The top-level `print_time` is used only if it is no more than the limit: the whole minutes from the record's `create_time` to
+    its `end_time` (to now for a job with no end yet, `end_time` absent or 0), plus 3 for rounding and for the server's and Home
+    Assistant's clocks differing. Above the limit the job's elapsed time is unknown: `job_time_elapsed` reads unknown rather than
+    the figure.
+  - `settings.print_time` and pushed reports are taken as D39 says, with no limit.
+  - A record with no usable `create_time` (absent, or 0 or less) is not limited, as today.
+  - The rest of D39 is unchanged. Unknown counts as no figure held: the next figure from `settings.print_time` or a push is
+    taken, as for a new job.
+  - `job_time_remaining` and the printer's lifetime `print_time_total_*` values are not part of this.
+- Tests, from the table: the running record with no `settings.print_time`, created 4 minutes ago with top-level 967, reads unknown,
+  then 2 after a pushed report of 2 (and, separately, after a poll whose `settings.print_time` is 2); a finished record with
+  top-level 1571 over 378 minutes and no `settings.print_time` reads unknown; one with 369 over 380 minutes reads 369; one with 51
+  over 58 minutes reads 51; a record with `create_time` 0 and top-level 967 reads 967; the limit's edge, a figure equal to the
+  limit kept and one minute over it unknown; the sensor through Home Assistant reading unknown, not 0.
