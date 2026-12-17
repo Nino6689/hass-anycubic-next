@@ -457,7 +457,7 @@ async def test_d41_an_unattributed_job_moves_nothing(
     assert all(not slot.get("filament_used_g") for slot in slots.values()), slots
 
 
-@pytest.mark.parametrize(("number", "box_slot"), [(1, 0), (6, 1)])
+@pytest.mark.parametrize(("number", "box_slot"), [(1, 0), (2, 1), (6, 1)])
 async def test_d41_slot_sensor_attributes(
     hass: HomeAssistant, printer: MockPrinter, number: int, box_slot: int
 ) -> None:
@@ -488,7 +488,7 @@ async def test_d41_slot_sensor_attributes(
     assert state is not None
     attrs = state.attributes
     assert {"slot", "sku", "color_hex", "colors_hex", "spool_loaded"} <= set(attrs)
-    assert attrs["slot"] == box_slot + 1  # the slot within its unit (B9-Q2)
+    assert attrs["slot"] == number  # the key's N, 1-8 across units (B9-A1)
     assert type(attrs["slot"]) is int
     assert attrs["sku"] == RESPOOL_SKU
     assert attrs["color_hex"] == "#123456"
@@ -623,3 +623,40 @@ def test_d41_the_public_contract_is_in_compat() -> None:
     attributes = slot_attributes(AceSlot(index=0, color=(1, 2, 3)), 0)
     for name in ("slot", "sku", "color_hex", "colors_hex", "spool_loaded"):
         assert name in attributes
+
+
+async def test_d41_b9_a1_slot_is_the_keys_number(
+    hass: HomeAssistant, printer: MockPrinter
+) -> None:
+    """B9-A1: ``ace_slot_N`` reads ``slot: N`` for every N in 1-8 (``ace_slot_6``
+    reads 6, not 2; ``ace_slot_2`` reads 2), while the units' ``spool_info``
+    keeps counting 1-4 per unit, as the card reads it."""
+    await setup_entry(
+        hass,
+        _with_ace(
+            printer,
+            payloads.box(0),
+            payloads.box(
+                1,
+                model_id=40002,
+                slots=[payloads.slot(i, sku=f"HS{i}") for i in range(4)],
+            ),
+        ),
+    )
+    registry = er.async_get(hass)
+    for number in range(1, 9):
+        entity_id = registry.async_get_entity_id(
+            "sensor", DOMAIN, f"{payloads.MAC_UID}-ace_slot_{number}"
+        )
+        assert entity_id is not None
+        state = hass.states.get(entity_id)
+        assert state is not None
+        assert state.attributes["slot"] == number, entity_id
+    for key in ("ace_spools", "secondary_ace_spools"):
+        entity_id = registry.async_get_entity_id(
+            "sensor", DOMAIN, f"{payloads.MAC_UID}-{key}"
+        )
+        assert entity_id is not None
+        state = hass.states.get(entity_id)
+        assert state is not None
+        assert [s["slot"] for s in state.attributes["spool_info"]] == [1, 2, 3, 4]
