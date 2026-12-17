@@ -1129,14 +1129,25 @@ D41 is for the ReSpool integration. D42 is a report from 2.9.13-beta.2, fixed in
   - `sensor.…_ace_slot_N_filament_used` exists, as in 2.x: grams charged to the reel in that slot, `state_class`
     `total_increasing`, unit g, disabled by default. It steps once when a job's charge is settled and falls back when the slot
     gets a different reel. A job whose usage cannot be attributed charges nothing (BEHAVIOUR §3.5) and does not move it.
+    **Already holds — test `test_d41_filament_used_exists_for_every_slot`, `test_d41_filament_used_steps_once_when_a_charge_is_settled`,
+    `test_d41_an_unattributed_job_moves_nothing`** (in `tests/test_beta9.py`; D33's tests in `tests/test_beta7.py` cover the rest).
   - The slot sensor `…_ace_slot_N` keeps the attributes `slot`, `sku`, `color_hex`, `colors_hex`, `spool_loaded` with the meanings
     and types 2.x gives them, `sku` being the string the tag carries (the ReSpool app writes `<BASE>-<UID6>` there).
+    **Already holds — test `test_d41_slot_sensor_attributes`** (slots 1, 2 and 6) for `sku`, `color_hex`, `colors_hex`,
+    `spool_loaded`. Types and meanings in COMPAT §3.4 (QUESTIONS B9-Q2, answered).
+    **B9-A1 — `slot` is the key's N, 1–8 (`ace_slot_6` reads 6, not 2): fixed in hass-anycubic-next@0f830b3** — tests
+    `test_d41_b9_a1_slot_is_the_keys_number`, `test_d41_slot_sensor_attributes[6-1]`. The units' `spool_info` (read by the card)
+    still counts 1–4 per unit.
   - `number.…_ace_slot_N_spool_weight` stays writable through `number.set_value`, and a value set that way is what the slot's
     remaining weight is computed from, exactly as when the user sets it in the UI.
+    **Already holds — test `test_d41_spool_weight_through_the_service`** (slots 1 and 6, through `number.set_value`).
   - These three are listed in `COMPAT.md` as a **public contract**: their keys, unique ids, units and attribute names do not change
     within 3.x.
+    **Fixed in hass-anycubic-next@0282dee** (COMPAT §3.4, and `ace_slot_N_filament_used` in §3.2's family list); test
+    `test_d41_the_public_contract_is_in_compat` keeps the table and the code in step.
 - **Optional, if cheap.** An event `anycubic_cloud_slot_charged` fired once per slot charged when a job's charge is settled:
   `{device_id, slot, grams, sku, job_id}` (`device_id` of the ACE's device). Not required for D41 to pass.
+  **Not done (optional).**
 - Acceptance: on the upgrade test, `ace_slot_N_filament_used` exists for each slot with the 2.x unique id, rises by the charged
   grams after a finished job, and setting `number.…_spool_weight` through the service changes `ace_slot_N_filament_remaining`.
 
@@ -1167,13 +1178,30 @@ D41 is for the ReSpool integration. D42 is a report from 2.9.13-beta.2, fixed in
     its `end_time` (to now for a job with no end yet, `end_time` absent or 0), plus 3 for rounding and for the server's and Home
     Assistant's clocks differing. Above the limit the job's elapsed time is unknown: `job_time_elapsed` reads unknown rather than
     the figure.
+    **Fixed in hass-anycubic-next@1583574** (`model.elapsed_limit`, used by `model.polled_elapsed`; now from `Printer.clock`).
+    Tests `test_d42_running_record_heating_reads_unknown_then_a_pushed_report`, `…_then_a_settings_figure`,
+    `test_d42_finished_records_of_the_report`, `test_d42_the_limits_edge`, `test_d42_the_clock_is_the_printers`,
+    `test_d42_through_home_assistant` (the sensor shows no value — `unavailable` per BEHAVIOUR §0.3 — never 0; QUESTIONS B9-Q1).
   - `settings.print_time` and pushed reports are taken as D39 says, with no limit.
+    **Fixed in hass-anycubic-next@1583574** — test `test_d42_settings_and_pushed_figures_are_never_limited`.
   - A record with no usable `create_time` (absent, or 0 or less) is not limited, as today.
+    **Already holds — test `test_d42_no_usable_create_time_is_not_limited`** (kept by the fix, hass-anycubic-next@1583574).
   - The rest of D39 is unchanged. Unknown counts as no figure held: the next figure from `settings.print_time` or a push is
     taken, as for a new job.
+    **Fixed in hass-anycubic-next@1583574** — tests `test_d42_rest_of_d39_unchanged`,
+    `test_d42_over_the_limit_mid_job_is_unknown_and_holds_nothing` (QUESTIONS B9-Q3); every D39 test in `tests/test_beta8.py`
+    passes unchanged.
   - `job_time_remaining` and the printer's lifetime `print_time_total_*` values are not part of this.
+    **Already holds — test `test_d42_remaining_time_and_lifetime_untouched`** (the lifetime totals are not read by the changed code).
 - Tests, from the table: the running record with no `settings.print_time`, created 4 minutes ago with top-level 967, reads unknown,
   then 2 after a pushed report of 2 (and, separately, after a poll whose `settings.print_time` is 2); a finished record with
   top-level 1571 over 378 minutes and no `settings.print_time` reads unknown; one with 369 over 380 minutes reads 369; one with 51
   over 58 minutes reads 51; a record with `create_time` 0 and top-level 967 reads 967; the limit's edge, a figure equal to the
   limit kept and one minute over it unknown; the sensor through Home Assistant reading unknown, not 0.
+
+  **Every case is in `tests/test_beta9.py`, each failing without hass-anycubic-next@1583574:** 967 at 4 minutes → no value → 2 after
+  a push (`test_d42_running_record_heating_reads_unknown_then_a_pushed_report`) and after a `settings.print_time` of 2
+  (`…_then_a_settings_figure`); every finished row of the table (`test_d42_finished_records_of_the_report`: 1571/378, 1561/380,
+  1184/379, 3358/380 → no value; 369/380, 51/58, 264/271 kept); `create_time` 0, below 0 and absent → 967
+  (`test_d42_no_usable_create_time_is_not_limited`); the edge (`test_d42_the_limits_edge`); the sensor through Home Assistant
+  (`test_d42_through_home_assistant`: `unavailable`, never `0`, per BEHAVIOUR §0.3 — see QUESTIONS B9-Q1).
