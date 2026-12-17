@@ -342,3 +342,37 @@ the panel's drying progress is the elapsed share, but the panel code shows
 the remaining share (DECISIONS frontend 9 "time remaining on both").
 **Interim choice**: only the card changed (`dryingElapsedPercent`); the panel
 is untouched. Should the panel's figure become the elapsed share too?
+
+## Beta 9 — D41–D42 (implementation team, 2026-12-17)
+
+Interim choices are in place; each can change without touching stored data.
+
+**B9-Q1. D42: "reads unknown".** D42 says `job_time_elapsed` reads unknown,
+and its tests ask for the sensor "reading unknown, not 0" through Home
+Assistant. BEHAVIOUR §0.3 says a sensor with no value is **unavailable,
+never unknown** (2.x's convention, which automations rely on), and D33's
+"unknown (not 0)" was accepted as unavailable. **Interim choice**
+(`sensor.AnycubicSensor.available`, unchanged): the figure has no value, so
+the sensor shows `unavailable`, never `0`, while the job's other sensors
+(e.g. `job_time_remaining`) stay available. Should `job_time_elapsed` alone
+read Home Assistant's `unknown` instead, as an exception to §0.3?
+
+**B9-Q2. D41: the slot sensor's attributes.** COMPAT §3.1 names `slot`,
+`sku`, `color_hex`, `colors_hex` and `spool_loaded` but gives no types or
+meanings, and D41 says "as 2.x gives them", which the implementation team
+cannot read. The types and meanings 3.0 gives are now written in COMPAT
+§3.4 (from BEHAVIOUR §2.8 and the code). Two of them need confirming
+against 2.x:
+- `slot` on the second ACE is the slot's number **within its unit** (1–4),
+  not 5–8 like the entity key. Which does 2.x give?
+- `spool_loaded` is true when the slot's `status` is 5 (the printer reports
+  the reel loaded), not whenever the slot holds a reel (`edit_status`).
+  Is that 2.x's meaning?
+
+**B9-Q3. D42: a top-level figure over the limit mid-job.** For a job whose
+elapsed time is still the record's top-level figure (never seen over MQTT,
+no `settings.print_time`), a later record over the limit makes it unknown,
+rather than keeping the last figure within the limit; the next figure is
+then taken whatever it is ("unknown counts as no figure held"). Once the
+printer has given the time (a push or `settings`), the top-level figure is
+ignored as in D39, over the limit or not. Confirm.

@@ -256,7 +256,7 @@ Existence rules (**Type** column): `printer` — every printer; `fdm` — filame
 | `secondary_multi_color_box_runout_refill` | switch | Secondary ACE Run-out Refill | ACE_SECONDARY |  |  |  |  | yes |
 | `secondary_multi_color_box_fw_version` | update | Secondary ACE Firmware | ACE_SECONDARY |  | FIRMWARE |  | CONFIG | yes |
 
-Per-slot and per-preset families (preset N = 1–4, prefix `secondary_` for the second ACE's presets; slot N = 1–4 on the first ACE and **5–8 on the second, with no `secondary_` prefix**, as 2.x ships them from 2.9.13 — ACCEPTANCE D36): `ace_slot_N`, `ace_slot_N_filament_remaining`, `ace_slot_N_filament_remaining_percent`, `ace_slot_N_reset_spool`, `ace_slot_N_feed`, `ace_slot_N_spool_weight`, `ace_slot_N_spool_price`, `drying_start_preset_N`; axis jog buttons `axis_move_<axis>_<direction>` — see 3.1 for the exact members observed.
+Per-slot and per-preset families (preset N = 1–4, prefix `secondary_` for the second ACE's presets; slot N = 1–4 on the first ACE and **5–8 on the second, with no `secondary_` prefix**, as 2.x ships them from 2.9.13 — ACCEPTANCE D36): `ace_slot_N`, `ace_slot_N_filament_remaining`, `ace_slot_N_filament_remaining_percent`, `ace_slot_N_filament_used` (ACCEPTANCE D33), `ace_slot_N_reset_spool`, `ace_slot_N_feed`, `ace_slot_N_spool_weight`, `ace_slot_N_spool_price`, `drying_start_preset_N`; axis jog buttons `axis_move_<axis>_<direction>` — see 3.1 for the exact members observed.
 
 ### 3.3 Icons
 
@@ -349,6 +349,28 @@ Icon per entity (Material Design Icons names), with per-state icons where the ic
 | `secondary_multi_color_box_runout_refill` | switch | `mdi:autorenew` |  |
 | `target_hotbed_temp` | sensor | `mdi:heating-coil` |  |
 | `target_nozzle_temp` | sensor | `mdi:printer-3d-nozzle-heat-outline` |  |
+
+### 3.4 Public contract for other integrations (3.x)
+
+Other integrations (the ReSpool integration among them) read these through Home Assistant only. Within 3.x their **keys, unique ids, units and attribute names do not change** (ACCEPTANCE D41). Slot N = 1–4 on the first ACE, 5–8 on the second (§3.2); unique id `<printer MAC>-<key>` as every entity (§3); each sits on its slot's ACE device.
+
+| Key | Platform | Unit | State class | Enabled by default | Contract |
+|---|---|---|---|---|---|
+| `ace_slot_N_filament_used` | sensor | `g` | total increasing | no | Grams charged to the reel in slot N (the ledger's `filament_used_g`, §6, 0.1 g). Steps once when a finished job's charge is settled; a job that cannot be attributed (BEHAVIOUR §3.5) moves it not at all. 0 for another reel, the remembered total for a known reel put back, 0 on `ace_slot_N_reset_spool`. No value on an empty slot. |
+| `ace_slot_N` | sensor |  |  | yes | Attributes `slot`, `sku`, `color_hex`, `colors_hex`, `spool_loaded` keep their names (types and meanings below). |
+| `ace_slot_N_spool_weight` | number | `g` |  | no | Writable through `number.set_value`; the value set is the weight `ace_slot_N_filament_remaining` is worked out from (`spool weight − filament used`), exactly as when set in the UI, and is kept in the ledger (§6). |
+
+Attributes of `ace_slot_N`, as 3.0 gives them (BEHAVIOUR §2.8):
+
+| Attribute | Type | Meaning |
+|---|---|---|
+| `slot` | int | The slot's number **within its unit**, 1–4, also on the second ACE (open: QUESTIONS B9-Q2) |
+| `sku` | str or null | The string the reel's tag carries, unchanged (the ReSpool app writes `<BASE>-<UID6>`); null when blank |
+| `color_hex` | str or null | `#RRGGBB`, upper-case hex, from the slot's `[r, g, b]`; null when the printer gives no valid colour |
+| `colors_hex` | list of str | Every colour of the reel as `#RRGGBB` (several for a multi-colour reel, from the cloud's colour group), else `[color_hex]`, else empty |
+| `spool_loaded` | bool | The slot's `status` is 5 (the printer reports the reel loaded); not the same as "the slot holds a reel" (`edit_status`) |
+
+An empty slot's sensor has no value and shows as unavailable (BEHAVIOUR §0.3); Home Assistant writes no attributes for it then.
 
 ## 4. Actions (services)
 
