@@ -1111,3 +1111,26 @@ poll would raise. `anycubic-cloud-client` 0.1.5 was released from `7841a9f` (the
 `manifest.json` and `requirements_test.txt` moved to it; the suite passes against the published package (565).
 
 **Result: Beta 8 accepted.** Merged next #16 (`8c947ad`) and cloud-client #7 (`3108f6a`); `anycubic-cloud-client` 0.1.5 released.
+
+## For the ReSpool integration (D41)
+
+### D41. A per-slot usage contract that another integration can rely on
+- **Source.** The ReSpool Home Assistant integration (`respool`, MIT, a separate project by the same author) keeps a spool
+  registry across printer brands. For Anycubic it reads this integration's entities through Home Assistant only; it never imports
+  this integration or talks to the printer. 2.x 2.9.13 already ships what it needs, but 3.0's COMPAT per-slot families (§3.2,
+  the line listing `ace_slot_N`, `ace_slot_N_filament_remaining`, …) do not list `ace_slot_N_filament_used`, and nothing in 3.0
+  says which attributes other integrations may depend on.
+- **Expected.** For every ACE slot N (1–4 on the first ACE, 5–8 on the second, as D36):
+  - `sensor.…_ace_slot_N_filament_used` exists, as in 2.x: grams charged to the reel in that slot, `state_class`
+    `total_increasing`, unit g, disabled by default. It steps once when a job's charge is settled and falls back when the slot
+    gets a different reel. A job whose usage cannot be attributed charges nothing (BEHAVIOUR §3.5) and does not move it.
+  - The slot sensor `…_ace_slot_N` keeps the attributes `slot`, `sku`, `color_hex`, `colors_hex`, `spool_loaded` with the meanings
+    and types 2.x gives them, `sku` being the string the tag carries (the ReSpool app writes `<BASE>-<UID6>` there).
+  - `number.…_ace_slot_N_spool_weight` stays writable through `number.set_value`, and a value set that way is what the slot's
+    remaining weight is computed from, exactly as when the user sets it in the UI.
+  - These three are listed in `COMPAT.md` as a **public contract**: their keys, unique ids, units and attribute names do not change
+    within 3.x.
+- **Optional, if cheap.** An event `anycubic_cloud_slot_charged` fired once per slot charged when a job's charge is settled:
+  `{device_id, slot, grams, sku, job_id}` (`device_id` of the ACE's device). Not required for D41 to pass.
+- Acceptance: on the upgrade test, `ace_slot_N_filament_used` exists for each slot with the 2.x unique id, rises by the charged
+  grams after a finished job, and setting `number.…_spool_weight` through the service changes `ace_slot_N_filament_remaining`.
