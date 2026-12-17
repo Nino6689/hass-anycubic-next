@@ -1176,8 +1176,8 @@ D41 is for the ReSpool integration. D42 is a report from 2.9.13-beta.2, fixed in
 - **Expected:**
   - The top-level `print_time` is used only if it is no more than the limit: the whole minutes from the record's `create_time` to
     its `end_time` (to now for a job with no end yet, `end_time` absent or 0), plus 3 for rounding and for the server's and Home
-    Assistant's clocks differing. Above the limit the job's elapsed time is unknown: `job_time_elapsed` reads unknown rather than
-    the figure.
+    Assistant's clocks differing. Above the limit the job's elapsed time is unknown: `job_time_elapsed` has no value (`unavailable`, BEHAVIOUR §0.3)
+    rather than the figure.
     **Fixed in hass-anycubic-next@1583574** (`model.elapsed_limit`, used by `model.polled_elapsed`; now from `Printer.clock`).
     Tests `test_d42_running_record_heating_reads_unknown_then_a_pushed_report`, `…_then_a_settings_figure`,
     `test_d42_finished_records_of_the_report`, `test_d42_the_limits_edge`, `test_d42_the_clock_is_the_printers`,
@@ -1193,11 +1193,11 @@ D41 is for the ReSpool integration. D42 is a report from 2.9.13-beta.2, fixed in
     passes unchanged.
   - `job_time_remaining` and the printer's lifetime `print_time_total_*` values are not part of this.
     **Already holds — test `test_d42_remaining_time_and_lifetime_untouched`** (the lifetime totals are not read by the changed code).
-- Tests, from the table: the running record with no `settings.print_time`, created 4 minutes ago with top-level 967, reads unknown,
+- Tests, from the table: the running record with no `settings.print_time`, created 4 minutes ago with top-level 967, has no value,
   then 2 after a pushed report of 2 (and, separately, after a poll whose `settings.print_time` is 2); a finished record with
-  top-level 1571 over 378 minutes and no `settings.print_time` reads unknown; one with 369 over 380 minutes reads 369; one with 51
+  top-level 1571 over 378 minutes and no `settings.print_time` has no value; one with 369 over 380 minutes reads 369; one with 51
   over 58 minutes reads 51; a record with `create_time` 0 and top-level 967 reads 967; the limit's edge, a figure equal to the
-  limit kept and one minute over it unknown; the sensor through Home Assistant reading unknown, not 0.
+  limit kept and one minute over it without a value; the sensor through Home Assistant showing no value (`unavailable`), not 0.
 
   **Every case is in `tests/test_beta9.py`, each failing without hass-anycubic-next@1583574:** 967 at 4 minutes → no value → 2 after
   a push (`test_d42_running_record_heating_reads_unknown_then_a_pushed_report`) and after a `settings.print_time` of 2
@@ -1205,3 +1205,26 @@ D41 is for the ReSpool integration. D42 is a report from 2.9.13-beta.2, fixed in
   1184/379, 3358/380 → no value; 369/380, 51/58, 264/271 kept); `create_time` 0, below 0 and absent → 967
   (`test_d42_no_usable_create_time_is_not_limited`); the edge (`test_d42_the_limits_edge`); the sensor through Home Assistant
   (`test_d42_through_home_assistant`: `unavailable`, never `0`, per BEHAVIOUR §0.3 — see QUESTIONS B9-Q1).
+
+### Beta 9 acceptance — 2026-12-17, `clean/beta9` @ `dfcc83b` with `anycubic-lan` 0.1.3 and `anycubic-cloud-client` 0.1.5
+
+**Method.** The upgrade test over a fresh snapshot of the live install (3.0.0b8, 149 entities, three devices including a second-ACE
+device that never reports), Home Assistant 2026.12.2, the real Kobra S1 in LAN Mode with one ACE Pro, idle, `--actuate`. The same
+test on 3.0.0b8 (`f226aee`) as a control. 19 mutations of the new code. Similarity and the secret scan.
+
+- The entry loads; data, options, devices and the filament ledger are unchanged, no entity id changed and none was added. **All 121
+  compared entities match live** in value and unit, as in the control. Actuation (light off/on, part fan 20 % → 0) matches live as a
+  witness. The only log line is Home Assistant's custom-integration notice.
+- **D41:** the slot sensors read `slot` 1, 2 and 3 with `spool_loaded` true for the three loaded reels; slot 4 is empty and
+  unavailable, as in 2.x. A second unit's 5–8 (B9-A1) is not reachable here and stands on its tests. The optional event was not done.
+- **D42:** no print was run, so no job record was polled; it stands on its tests, which take every row of the #55 table.
+- **Mutations:** 18 of 19 caught (the margin either way, the edge, the end time, the floor at 0, the minutes, `settings` and pushes
+  unlimited, unknown holding nothing and never overriding the printer's own figure, the clock, `apply_job` clearing the held figure,
+  and `slot` per unit, missing or off by one). The survivor lets a `create_time` of 0 count as usable: its limit is then some 29
+  million minutes, so the record is unlimited either way and the mutant is equivalent. The suite passes locally (594) and in CI.
+- Similarity unchanged (integration 40/12/7: the error-code table, filament densities and imports; at most 6, imports, in the files
+  this beta changed), compared against 2.x 2.9.13-beta.3 and its library 0.4.40, which fix the same reports. The secret scan
+  found 0 hits in 149 files.
+
+**Result: Beta 9 accepted.** Merged next #18 (`727d017`). No library changed: the pins stay at `anycubic-lan` 0.1.3 and
+`anycubic-cloud-client` 0.1.5.
