@@ -357,6 +357,10 @@ the sensor shows `unavailable`, never `0`, while the job's other sensors
 (e.g. `job_time_remaining`) stay available. Should `job_time_elapsed` alone
 read Home Assistant's `unknown` instead, as an exception to §0.3?
 
+**Answered (PR #18): keep `unavailable`.** BEHAVIOUR §0.3 stands with no
+exception; 2.x shows this sensor as unavailable when it has no value. D42's
+"unknown" meant "no value, never 0". Closed; nothing changed.
+
 **B9-Q2. D41: the slot sensor's attributes.** COMPAT §3.1 names `slot`,
 `sku`, `color_hex`, `colors_hex` and `spool_loaded` but gives no types or
 meanings, and D41 says "as 2.x gives them", which the implementation team
@@ -369,6 +373,10 @@ against 2.x:
   the reel loaded), not whenever the slot holds a reel (`edit_status`).
   Is that 2.x's meaning?
 
+**Answered (PR #18).** `spool_loaded`: confirmed — true when `status` is 5,
+false otherwise, whatever `edit_status` says. `slot`: 2.x numbers it across
+both units, the same N as the key; see B9-A1. Closed.
+
 **B9-Q3. D42: a top-level figure over the limit mid-job.** For a job whose
 elapsed time is still the record's top-level figure (never seen over MQTT,
 no `settings.print_time`), a later record over the limit makes it unknown,
@@ -376,3 +384,16 @@ rather than keeping the last figure within the limit; the next figure is
 then taken whatever it is ("unknown counts as no figure held"). Once the
 printer has given the time (a push or `settings`), the top-level figure is
 ignored as in D39, over the limit or not. Confirm.
+
+**Answered (PR #18): confirmed** as written. Closed.
+
+**B9-A1. D41: the `slot` attribute on the second ACE (acceptance request,
+PR #18).** `…_ace_slot_N` reads `slot` = N for every N in 1–8
+(`ace_slot_6` reads 6, not 2). **Done** in hass-anycubic-next@0f830b3
+(`sensor._slot_attrs`); keys, unique ids, devices and stored data are
+unchanged. The card (`frontend/src/lib/ace.ts`) reads `slot` from the
+units' `spool_info`, not from the slot sensors; `spool_info` still counts
+1–4 per unit, so the card's behaviour is unchanged and `frontend/` is
+untouched. Tests `test_d41_b9_a1_slot_is_the_keys_number`,
+`test_d41_slot_sensor_attributes[6-1]` (both fail without the change).
+Closed.

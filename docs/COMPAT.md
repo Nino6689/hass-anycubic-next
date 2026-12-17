@@ -364,11 +364,11 @@ Attributes of `ace_slot_N`, as 3.0 gives them (BEHAVIOUR §2.8):
 
 | Attribute | Type | Meaning |
 |---|---|---|
-| `slot` | int | The slot's number **within its unit**, 1–4, also on the second ACE (open: QUESTIONS B9-Q2) |
+| `slot` | int | The same N as the key `ace_slot_N`: 1–4 on the first ACE, **5–8 on the second** (QUESTIONS B9-A1). The units' `ace_spools`/`secondary_ace_spools` `spool_info` items keep counting 1–4 per unit |
 | `sku` | str or null | The string the reel's tag carries, unchanged (the ReSpool app writes `<BASE>-<UID6>`); null when blank |
 | `color_hex` | str or null | `#RRGGBB`, upper-case hex, from the slot's `[r, g, b]`; null when the printer gives no valid colour |
 | `colors_hex` | list of str | Every colour of the reel as `#RRGGBB` (several for a multi-colour reel, from the cloud's colour group), else `[color_hex]`, else empty |
-| `spool_loaded` | bool | The slot's `status` is 5 (the printer reports the reel loaded); not the same as "the slot holds a reel" (`edit_status`) |
+| `spool_loaded` | bool | True when the slot's `status` is 5, false otherwise, whatever `edit_status` says (QUESTIONS B9-Q2) |
 
 An empty slot's sensor has no value and shows as unavailable (BEHAVIOUR §0.3); Home Assistant writes no attributes for it then.
 

@@ -1133,8 +1133,11 @@ D41 is for the ReSpool integration. D42 is a report from 2.9.13-beta.2, fixed in
     `test_d41_an_unattributed_job_moves_nothing`** (in `tests/test_beta9.py`; D33's tests in `tests/test_beta7.py` cover the rest).
   - The slot sensor `…_ace_slot_N` keeps the attributes `slot`, `sku`, `color_hex`, `colors_hex`, `spool_loaded` with the meanings
     and types 2.x gives them, `sku` being the string the tag carries (the ReSpool app writes `<BASE>-<UID6>` there).
-    **Already holds — test `test_d41_slot_sensor_attributes`** (slots 1 and 6). Types and meanings written in COMPAT §3.4; whether
-    `slot` on the second ACE and `spool_loaded` match 2.x is asked in QUESTIONS B9-Q2.
+    **Already holds — test `test_d41_slot_sensor_attributes`** (slots 1, 2 and 6) for `sku`, `color_hex`, `colors_hex`,
+    `spool_loaded`. Types and meanings in COMPAT §3.4 (QUESTIONS B9-Q2, answered).
+    **B9-A1 — `slot` is the key's N, 1–8 (`ace_slot_6` reads 6, not 2): fixed in hass-anycubic-next@0f830b3** — tests
+    `test_d41_b9_a1_slot_is_the_keys_number`, `test_d41_slot_sensor_attributes[6-1]`. The units' `spool_info` (read by the card)
+    still counts 1–4 per unit.
   - `number.…_ace_slot_N_spool_weight` stays writable through `number.set_value`, and a value set that way is what the slot's
     remaining weight is computed from, exactly as when the user sets it in the UI.
     **Already holds — test `test_d41_spool_weight_through_the_service`** (slots 1 and 6, through `number.set_value`).
