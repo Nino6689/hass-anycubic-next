@@ -1344,20 +1344,68 @@ Similarity and the secret scan. CI on Python 3.13 and 3.14.
   today, so nothing fails yet.
 - **Expected:**
   - On OpenSSL 3 and on OpenSSL 4 alike, cloud MQTT connects to the international broker.
+    **Fixed in anycubic-cloud-client@83ad843** (`broker_tls.BrokerTlsContext`, which `mqtt_identity.build_tls_context` uses for the
+    international region; OpenSSL's own `check_hostname` is off on every OpenSSL and the context's sockets check the name
+    right after the handshake. paho-mqtt takes "not checking names" from the context's `check_hostname`, so it never
+    reaches `ssl.match_hostname`) — tests `test_d44_the_international_broker_connects` (it fails on OpenSSL 4.1.1 without
+    the fix with "Hostname mismatch", and passes on OpenSSL 3.5 either way), `test_d44_alt_names_and_ip_entries_through_the_client`.
   - Its certificate must still chain to Anycubic's root (the only CA trusted for MQTT) and must still name the host connected
     to: by the DNS names in subjectAltName when there are any, else by the subject common name. A wildcard counts only as the
     whole leftmost label and matches exactly one label; it never stands for a top-level domain (`*.com`). An IP address is
     matched only against IP entries. Names compare without case and without a trailing dot.
+    **Fixed in anycubic-cloud-client@83ad843** (`broker_tls.certificate_names_host` and `name_matches`; the chain is still verified by OpenSSL
+    against the pinned CA alone, `CERT_REQUIRED`) — tests `test_d44_a_chain_from_another_root_is_refused`, and one case per
+    rule in `tests/test_broker_names.py`: `test_d44_rule_the_common_name_without_alt_names`,
+    `test_d44_rule_alt_name_dns_entries_come_first`, `test_d44_rule_alt_names_without_dns_entries_fall_back_to_the_common_name`
+    (QUESTIONS B11-Q1), `test_d44_rule_a_wildcard_is_only_a_whole_leftmost_label`,
+    `test_d44_rule_a_wildcard_is_only_ever_the_leftmost_label`, `test_d44_rule_a_wildcard_matches_exactly_one_label`,
+    `test_d44_rule_a_wildcard_never_stands_for_a_top_level_domain` (B11-Q3), `test_d44_rule_an_ip_host_is_matched_only_against_ip_entries`,
+    `test_d44_rule_names_compare_without_case`, `test_d44_rule_names_compare_without_a_trailing_dot`.
   - A certificate that names another host, or chains to another root, is refused before any MQTT packet is sent, on every
     OpenSSL. The refusal is logged as a certificate error, as today.
+    **Fixed in anycubic-cloud-client@83ad843** (a mismatch closes the socket and raises `ssl.SSLCertVerificationError`, `verify_code` 62, before
+    paho gets the socket; `CloudMqttClient` logs "Anycubic MQTT connection failed: SSLCertVerificationError: … (host=…)") —
+    tests `test_d44_another_host_name_is_refused` (`anycubic.com`, `a.mqtt-universe.anycubic.com`,
+    `mqtt-universe.anycubic.net`, `mqtt-universe.anycubic.com.example.net`, `127.0.0.1`),
+    `test_d44_a_certificate_naming_another_host_is_refused`, `test_d44_a_chain_from_another_root_is_refused`: the local broker
+    receives no packet in each, and the log line is checked. The memory-BIO form (asyncio users) checks too:
+    `test_d44_the_memory_bio_form_checks_the_name_too`.
   - The China region is unchanged: no name check there, the chain still verified.
+    **Already holds — kept by the fix (anycubic-cloud-client@83ad843):** China gets a plain context as before — tests `test_d44_china_is_unchanged`
+    (a certificate for another name connects, another root is refused), `test_d44_the_international_context_checks_the_name_itself`,
+    `test_china_waives_only_the_hostname_check`.
 - Tests: a chain of the same shape built in the tests (a private root without keyUsage, a leaf named only by its common name
   `*.anycubic.com`), served locally and reached through the same MQTT client the library uses: `mqtt-universe.anycubic.com`
   connects; another host name is refused; a chain from another root is refused. The name rules above, each in a case. These
   tests run in CI on a Python built on OpenSSL 4 as well as on the usual one, and the connect test fails on OpenSSL 4 without
   the fix.
+
+  **Every case is in `anycubic-cloud-client` `tests/test_beta11.py` (through `CloudMqttClient` with its own paho-mqtt client,
+  public API only) and `tests/test_broker_names.py` (anycubic-cloud-client@83ad843).** `tests/tls_chain.py` builds the chain at test time (a root with
+  `basicConstraints` only; a leaf named only by CN `*.anycubic.com`, `basicConstraints` CA:TRUE as on the real broker, SHA-256
+  because `cryptography` no longer signs SHA-1) and serves it from a local TLS MQTT broker that asks for the client
+  certificate; host names resolve to it in the test only. Runs, with `src/` at `main` ("without") and at anycubic-cloud-client@83ad843 ("with"):
+
+  | Python | OpenSSL | Without the fix | With the fix |
+  |---|---|---|---|
+  | Homebrew 3.14.11 (local) | 4.1.1 | `test_d44_the_international_broker_connects` **fails** ("Hostname mismatch, certificate is not valid for 'mqtt-universe.anycubic.com'"); 10 others pass | 497 passed, coverage 99.34 % |
+  | uv 3.13.18 (local) | 3.5.10 | 11 passed | 497 passed, coverage 99.34 % |
+  | CI `test (OpenSSL 4, Homebrew python@3.14, macOS)` | 4.1.1 | — | 497 passed |
+  | CI `test (3.13)`, `test (3.14)` (Ubuntu) | 3.5.5 | — | 497 passed |
+
+  The CI job on OpenSSL 4 prints `ssl.OPENSSL_VERSION` and fails unless it is 4.x. uv's CPython 3.14.11 bundles OpenSSL
+  3.5.10, not 4 (QUESTIONS B11-Q2), so the job uses Homebrew's `python@3.14`, which links `openssl@4`, on `macos-latest`.
+  Also checked locally, not as a test: a leaf of the real shape **signed with SHA-1** (made with the `openssl` tool) connects
+  through the 0.1.6 context on OpenSSL 4.1.1 and 3.5.10, and `anycubic.com` is refused on both.
 - A library release (`anycubic-cloud-client` 0.1.6) and the integration's pin moved to it.
+  **Done in anycubic-cloud-client@83ad843** (version 0.1.6; not tagged or published) **and hass-anycubic-next@6ee2f02** (`manifest.json` and `requirements_test.txt` pin
+  `anycubic-cloud-client==0.1.6`; until it is on PyPI, CI installs it from the library's `clean/beta11` branch first, the
+  `LIBRARY_SOURCE` step in `.github/workflows/tests.yaml`, which goes once 0.1.6 is published).
 
 ### B10-A1 (carried from Beta 10)
 - See QUESTIONS B10-A1: a test with the other unit on its own slot 0 (first unit `[4, 5, 4, 4]` at −1 → slot 5), failing if
   "0 or more" becomes "above 0".
+  **Done in hass-anycubic-next@6ee2f02** — test `test_b10_a1_the_second_unit_on_its_first_slot` in `tests/test_beta10.py`: first unit
+  `[4, 5, 4, 4]` at −1, the second unit's own `loaded_slot` 0 → `ace_feeding_slot` 4 (slot 5), and the first unit has no loaded
+  slot. With `raw > 0` in `Printer._status_loaded_slot` it fails (the first unit claims its slot 2: `assert 1 is None`); with
+  `>= 0` it passes. No code changed.
