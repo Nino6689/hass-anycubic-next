@@ -49,4 +49,5 @@ jobs:
           cache: pip
           cache-dependency-path: requirements_test.txt
       - run: pip install -r requirements_test.txt
+      - run: python -c "import anycubic_cloud_client as c, ssl; print(c.__version__, ssl.OPENSSL_VERSION)"
       - run: pytest --cov-report=xml --cov-fail-under=95

@@ -451,3 +451,41 @@ Add one case: first unit `[4, 5, 4, 4]` at −1, second unit's own
 `loaded_slot` 0 → loaded slot 5. It must fail with `> 0`. The code is right
 today (read, and the live printer behaves as D43 says), so Beta 10 ships
 without it; the test goes in with the next beta.
+
+**Done** in hass-anycubic-next@6ee2f02: `test_b10_a1_the_second_unit_on_its_first_slot`
+(`tests/test_beta10.py`). First unit `[4, 5, 4, 4]` at −1, the second unit's
+own `loaded_slot` 0 → slot 5, and the first unit has no loaded slot. It fails
+with `> 0` in `Printer._status_loaded_slot` and passes with `>= 0`. No code
+changed.
+
+## Beta 11 — D44 (implementation team, 2026-12-21)
+
+Interim choices are in place in `anycubic-cloud-client` 0.1.6
+(`broker_tls.py`); each can change without touching stored data.
+
+**B11-Q1. D44: subjectAltName with IP entries and no DNS name.** D44 reads
+the broker's certificate "by the DNS names in subjectAltName when there are
+any, else by the subject common name". A certificate whose subjectAltName
+holds only IP entries has no DNS names, so for a host name the common name is
+read. (RFC 6125 would read no common name once any subjectAltName is present.)
+**Interim choice:** D44 as written: no DNS entries means the common name
+(`test_d44_rule_alt_names_without_dns_entries_fall_back_to_the_common_name`).
+An IP host is still matched only against IP entries. Should any
+subjectAltName at all switch the common name off?
+
+**B11-Q2. D44: the CI Python on OpenSSL 4.** The brief (issue #21) says uv's
+CPython 3.14.11 bundles OpenSSL 4.1.1. Installed by uv 0.13.17 here,
+`cpython-3.14.11-macos-aarch64-none` reports OpenSSL 3.5.10, and the Ubuntu
+`setup-python` 3.13 and 3.14 report 3.5.5. Homebrew's `python@3.14` (3.14.11)
+links `openssl@4`. **Interim choice:** the library's OpenSSL 4 job runs on
+`macos-latest` with Homebrew `python@3.14`. It prints `ssl.OPENSSL_VERSION`
+and fails unless that is 4.x (it reported 4.1.1 on PR #8). This integration
+gets no OpenSSL 4 job: its cloud MQTT TLS is entirely the library's, and its
+tests replace the MQTT link. Is a macOS runner acceptable, and does the
+integration need its own OpenSSL 4 job?
+
+**B11-Q3. D44: "never `*.com`".** Without a public-suffix list, a wildcard is
+taken only when at least two labels follow it: `*.com` and a lone `*` name
+nothing, while `*.anycubic.com` does. `*.co.uk` (a two-label public suffix)
+would still match `x.co.uk`. **Interim choice:** the two-label rule only, no
+public-suffix list, since the pin is Anycubic's private root. Is that enough?

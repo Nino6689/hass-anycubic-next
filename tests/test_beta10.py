@@ -224,6 +224,18 @@ def test_d43_one_status_5_slot_gives_way_to_the_second_units_own() -> None:
     assert _feeding(-1, -1, first_statuses=(4, LOADED, 4, 4)) == 1
 
 
+def test_b10_a1_the_second_unit_on_its_first_slot() -> None:
+    """B10-A1: "0 or more" includes 0. The first unit ``[4, 5, 4, 4]`` at -1,
+    the second unit's own ``loaded_slot`` 0: slot 5, and the first unit has
+    no loaded slot (with "above 0" it would claim its slot 2 and, two units
+    reporting, D36 would name none)."""
+    printer = make_printer()
+    feed(printer, _boxes(-1, 0, first_statuses=(4, LOADED, 4, 4)))
+    assert printer.ace_loaded_slot_index(0) is None
+    assert printer.ace_loaded_slot_index(1) == 0
+    assert printer.ace_feeding_slot == 4
+
+
 def test_d43_own_loaded_slot_and_feed_reports_unchanged() -> None:
     """A unit's own ``loaded_slot`` of 0 or more, and the slot the printer's
     last feed report named (D10, D13), are unchanged."""
