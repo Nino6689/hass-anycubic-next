@@ -1262,13 +1262,36 @@ behaviour, found by reading 3.0.0-beta.9.
 - **Expected:**
   - The status-5 fallback gives a slot only when exactly one slot of that unit is in status 5. With none, or with two or more,
     the unit has no loaded slot when its `loaded_slot` reads −1.
+    **Fixed in hass-anycubic-next@ec971eb** (`Printer._status_loaded_slot`, used by `Printer.ace_loaded_slot_index`) — tests
+    `test_d43_one_unit_every_slot_in_status_5_has_no_loaded_slot`, `test_d43_two_or_no_slots_in_status_5_name_none`
+    (two in status 5; none, which already held), `test_d43_two_units_every_slot_in_status_5[-1--1-None]`.
   - The fallback gives no slot while another unit of the same printer reports its own `loaded_slot` of 0 or more. Every unit
     feeds the one nozzle.
+    **Fixed in hass-anycubic-next@ec971eb** — tests `test_d43_two_units_every_slot_in_status_5[-1-0-4]` and `[-1-1-5]`,
+    `test_d43_the_first_unit_has_no_loaded_slot_beside_the_second` (also `box_info`'s `loaded_slot`),
+    `test_d43_one_status_5_slot_gives_way_to_the_second_units_own`, `test_d43_the_cloud_polls_of_the_report` (the detail
+    and printer-list polls). "Its own `loaded_slot`" is read as the unit's reported field (QUESTIONS B10-Q2).
   - A unit whose own `loaded_slot` is 0 or more, and a slot the printer's last feed report named (D10, D13), are unchanged.
+    **Already holds — test `test_d43_own_loaded_slot_and_feed_reports_unchanged`,
+    `test_d43_two_units_every_slot_in_status_5[1--1-1]`** (kept by the fix, hass-anycubic-next@ec971eb).
   - Kobra S1 with one ACE Pro, `loaded_slot` −1 and slot statuses `[4, 4, 5, 4]`: still slot 3 (B15 holds there).
+    **Already holds — test `test_d43_kobra_s1_one_ace_pro_b15_holds`** (kept by the fix; `test_ace_readings` in
+    `tests/test_entities.py` passes unchanged).
   - BEHAVIOUR B15 gets the first two points as a note.
+    **Fixed in hass-anycubic-next@a67e6a6** (the B15 row; the loaded-slot row of §1.9 points to it).
 - Tests: two units of four reels each, every slot in status 5. First unit −1 and second 0 feeds slot 5, and second 1 feeds slot 6.
   First unit 1 and second −1 feeds slot 2. Both −1 feeds no slot, and a job that rises meanwhile is charged to no reel. One unit,
   −1, every slot in status 5: no loaded slot. The Kobra S1 case above: slot 3. First unit `[4, 5, 4, 4]` at −1 and second unit
   at 3: slot 8. The #51 print through the ledger: with the polls of the mid-print file plus polls with the second unit feeding,
   slots 5 and 6 are charged, and slot 1 is not charged for the polls when neither unit feeds.
+
+  **Every case is in `tests/test_beta10.py`; each fails without hass-anycubic-next@ec971eb except those marked "already holds"
+  above:** every slot in status 5, first −1 and second 0 → slot 5, second 1 → slot 6, first 1 and second −1 → slot 2, both −1 →
+  none (`test_d43_two_units_every_slot_in_status_5`), and a job rising meanwhile charged to no reel
+  (`test_d43_neither_unit_feeding_charges_no_reel`); one unit at −1, every slot in status 5 → none
+  (`test_d43_one_unit_every_slot_in_status_5_has_no_loaded_slot`); the Kobra S1 → slot 3
+  (`test_d43_kobra_s1_one_ace_pro_b15_holds`); first `[4, 5, 4, 4]` at −1 and second 3 → slot 8
+  (`test_d43_one_status_5_slot_gives_way_to_the_second_units_own`); the #51 print through the ledger, with the mid-print file's
+  boxes, the second unit feeding on its slots 1 and 2, and reports between with neither feeding: slots 2, 5 and 6 charged by
+  what each fed, slot 1 never (`test_d43_the_51_print_through_the_ledger`; a rise while neither feeds goes to the slot that
+  fed last, as D24 says: QUESTIONS B10-Q3). No library changed (QUESTIONS B10-Q1).

@@ -397,3 +397,36 @@ units' `spool_info`, not from the slot sensors; `spool_info` still counts
 untouched. Tests `test_d41_b9_a1_slot_is_the_keys_number`,
 `test_d41_slot_sensor_attributes[6-1]` (both fail without the change).
 Closed.
+
+## Beta 10 — D43 (implementation team, 2026-12-21)
+
+**B10-Q1. D43: the libraries' own `AceBox.loaded_slot`.** Both
+`anycubic-lan` (`AceBox.loaded_slot`) and `anycubic-cloud-client`
+(`AceBox.loaded_slot`) still fall back to the *first* slot in status 5. The
+integration no longer reads either property: the box's own field
+(`loaded_slot_raw`) is read, and the fallback with D43's two limits is the
+integration's (`Printer._status_loaded_slot`), because the second limit
+(another unit reporting its own slot) needs every unit of the printer, which
+a single box cannot see. **Interim choice:** the libraries are left
+unchanged, so Beta 10 needs no library release and the pins stay at
+`anycubic-lan` 0.1.3 and `anycubic-cloud-client` 0.1.5. Should the
+libraries' property also give a slot only when exactly one slot is in
+status 5 (D43's first point), for other users of the libraries?
+
+**B10-Q2. D43: "reports its own `loaded_slot`".** The second limit is read
+from each other unit's reported `loaded_slot` field as it stands in the
+printer's state (after D12's merge of the printer's own reports over a
+polled record), 0 or more. A slot named only by a feed report (D10, D13) is
+not "its own": while such a slot stands it already wins on its own unit and
+clears the others (`fed_slots`), so it never meets the fallback. The
+fallback stays on the first unit only, as before. Confirm.
+
+**B10-Q3. D43: a rise while neither unit feeds, mid-job.** D43's test "both
+−1 feeds no slot, and a job that rises meanwhile is charged to no reel" holds
+for a job that has not yet been seen feeding from any slot. Once a slot has
+fed during the run, a rise reported while neither unit names a slot is
+booked to the last slot seen, as D24 says ("without a slot now, the last one
+seen is kept"); it is never booked to the first unit's slot 1 by the
+fallback any more. **Interim choice:** D24 unchanged
+(`test_d43_the_51_print_through_the_ledger` books those rises to the slot
+that fed last). Should such rises go to no slot instead?

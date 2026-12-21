@@ -287,7 +287,7 @@ report; the position comes only in reply to a position query.
 | Model ids | `40001` = ACE Pro (device model "ACE Pro"); anything else → "ACE". `40002` is reported by another Kobra S1 owner, name unconfirmed (LAN §6.7) |
 | Slot `edit_status` | `0` details read from the spool's tag, `1` typed in by hand, **`2` slot empty** |
 | Slot `status` | `5` = this slot is loaded into the printer; `4` = not loaded; other values are presence states |
-| Loaded slot | box field `loaded_slot`, 0-based, `-1` = none. **First ACE only:** when it reads −1, the slot whose own status is 5 is taken instead (a Kobra S1 does this mid-print). The second ACE has no such fallback. |
+| Loaded slot | box field `loaded_slot`, 0-based, `-1` = none. **First ACE only:** when it reads −1, the slot whose own status is 5 is taken instead (a Kobra S1 does this mid-print), only when it is the unit's one slot in status 5 and no other unit reports its own `loaded_slot` (B15, D43). The second ACE has no such fallback. |
 | Empty slots | After a reel is taken out, the ACE goes on reporting that slot's previous material, colour and SKU. Only `edit_status` 2 says it is empty. |
 | Drying status | `status` 1 = drying (anything else = not drying); `target_temp` °C; `duration` and `remain_time` minutes. While not drying, target, duration and remaining are reported as **0**. |
 | `consumables_percent` | Anycubic's own "remaining" field; reads 0 on every slot observed. Shown, never used. |
@@ -1309,7 +1309,7 @@ Written as requirements.
 | B12 | A failed CMQTT connect attempt must be reported (with host and port) and must not block later attempts; the manual switch and refresh button must work when the link never came up. | 2.1.0-beta |
 | B13 | `mqtt_connection_active` must not report on for a client that failed to connect. | library 0.4.24 |
 | B14 | Print speed % and speed mode are read from the printer's own reports, falling back to the job — a LAN printer has no cloud job. Same for the part fan: never show the sliced job's 0 % while the fan runs. | #19 |
-| B15 | The ACE loaded slot is the 1-based number printed on the box, and no value (not −1) when nothing is loaded; fall back to the slot whose status is 5 when the box field reads −1. | 2.3.0 |
+| B15 | The ACE loaded slot is the 1-based number printed on the box, and no value (not −1) when nothing is loaded; fall back to the slot whose status is 5 when the box field reads −1. **Note (Beta 10, D43):** on an ACE 2 Pro every slot holding a reel reads status 5, feeding or not. The fallback gives a slot only when exactly one slot of that unit is in status 5; with none, or with two or more, the unit has no loaded slot while its `loaded_slot` reads −1. And it gives no slot while another unit of the same printer reports its own `loaded_slot` of 0 or more: every unit feeds the one nozzle. | 2.3.0; hass-anycubic #51 |
 | B16 | An empty ACE slot (`edit_status` 2) reads empty, even though the ACE still reports the last material. | #3, 1.4.3 |
 | B17 | A single-material job is charged to the slot that fed it, not to `paint_index` 0. | 1.x |
 | B18 | The forecast measures the rate between two observations, never total ÷ progress. | 1.x |
