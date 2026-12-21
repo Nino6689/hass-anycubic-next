@@ -1372,6 +1372,7 @@ Similarity and the secret scan. CI on Python 3.13 and 3.14.
     receives no packet in each, and the log line is checked. The memory-BIO form (asyncio users) checks too:
     `test_d44_the_memory_bio_form_checks_the_name_too`; a first write with no handshake, over a socket and a memory BIO:
     `test_d44_a_write_before_the_handshake_checks_the_name_too` (fails without 6cc2cb7).
+    B11-A1: a refused socket is closed — test `test_d44_a_refused_socket_is_closed` (anycubic-cloud-client@efa77ea; fails without `self.close()`).
   - The China region is unchanged: no name check there, the chain still verified.
     **Already holds — kept by the fix (anycubic-cloud-client@83ad843):** China gets a plain context as before — tests `test_d44_china_is_unchanged`
     (a certificate for another name connects, another root is refused), `test_d44_the_international_context_checks_the_name_itself`,
