@@ -1326,3 +1326,38 @@ Similarity and the secret scan. CI on Python 3.13 and 3.14.
 
 **Result: Beta 10 accepted.** Merged next #20 (`f8e44d1`). No library changed: the pins stay at `anycubic-lan` 0.1.3 and
 `anycubic-cloud-client` 0.1.5.
+
+## Beta 11 — cloud MQTT on OpenSSL 4 (D44), and B10-A1
+
+### D44. The international broker is reached on OpenSSL 4, and its name is still checked
+- **Source.** Found during the Beta 10 acceptance (above), on a Python built on OpenSSL 4.1.1. Fixed in 2.x for 2.9.13-beta.5
+  (with `anycubic-cloud-api` 0.4.42).
+- **Facts.** The international broker (`mqtt-universe.anycubic.com`, port 8883) presents a certificate whose subject common name
+  is `*.anycubic.com`, issued by Anycubic's own "AC Root CA", with **no subjectAltName**: the host is named only in the common
+  name. OpenSSL 3 falls back to the common name when there is no subjectAltName. OpenSSL 4 does not, and Python's
+  `hostname_checks_common_name` does not bring it back: with the host name check left to OpenSSL, the handshake fails with
+  "Hostname mismatch" and cloud MQTT never connects. With OpenSSL's own name check off, the chain still verifies against
+  Anycubic's root on both versions. paho-mqtt 2.x, when the context's own name check is off and the client is not told the
+  connection is insecure, calls `ssl.match_hostname`, which Python 3.12 removed.
+- **Observed in 3.0 by reading.** `anycubic-cloud-client` leaves the name check to OpenSSL for the international region
+  (`mqtt_check_hostname=True`), so on OpenSSL 4 no cloud push arrives and cloud commands fail. Home Assistant runs OpenSSL 3.5
+  today, so nothing fails yet.
+- **Expected:**
+  - On OpenSSL 3 and on OpenSSL 4 alike, cloud MQTT connects to the international broker.
+  - Its certificate must still chain to Anycubic's root (the only CA trusted for MQTT) and must still name the host connected
+    to: by the DNS names in subjectAltName when there are any, else by the subject common name. A wildcard counts only as the
+    whole leftmost label and matches exactly one label; it never stands for a top-level domain (`*.com`). An IP address is
+    matched only against IP entries. Names compare without case and without a trailing dot.
+  - A certificate that names another host, or chains to another root, is refused before any MQTT packet is sent, on every
+    OpenSSL. The refusal is logged as a certificate error, as today.
+  - The China region is unchanged: no name check there, the chain still verified.
+- Tests: a chain of the same shape built in the tests (a private root without keyUsage, a leaf named only by its common name
+  `*.anycubic.com`), served locally and reached through the same MQTT client the library uses: `mqtt-universe.anycubic.com`
+  connects; another host name is refused; a chain from another root is refused. The name rules above, each in a case. These
+  tests run in CI on a Python built on OpenSSL 4 as well as on the usual one, and the connect test fails on OpenSSL 4 without
+  the fix.
+- A library release (`anycubic-cloud-client` 0.1.6) and the integration's pin moved to it.
+
+### B10-A1 (carried from Beta 10)
+- See QUESTIONS B10-A1: a test with the other unit on its own slot 0 (first unit `[4, 5, 4, 4]` at −1 → slot 5), failing if
+  "0 or more" becomes "above 0".
