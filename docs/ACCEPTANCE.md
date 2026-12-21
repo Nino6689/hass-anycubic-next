@@ -1412,3 +1412,36 @@ Similarity and the secret scan. CI on Python 3.13 and 3.14.
   `[4, 5, 4, 4]` at −1, the second unit's own `loaded_slot` 0 → `ace_feeding_slot` 4 (slot 5), and the first unit has no loaded
   slot. With `raw > 0` in `Printer._status_loaded_slot` it fails (the first unit claims its slot 2: `assert 1 is None`); with
   `>= 0` it passes. No code changed.
+
+### Beta 11 acceptance — 2026-12-21, `clean/beta11` @ `fdaf7ce` with `anycubic-lan` 0.1.3 and `anycubic-cloud-client` 0.1.6
+
+**Method.** The upgrade test over a fresh snapshot of the live install (3.0.0b10, 149 entities, three devices), Home Assistant
+2026.12.3, the real Kobra S1 in cloud mode (`--cloud-only`), idle, `--actuate`, run twice: on a Python built on **OpenSSL
+4.1.1** (Homebrew 3.14.11) and on OpenSSL 3.5.10 (uv 3.14.10). The library's tests on both. 16 mutations of the new library
+code. Similarity (the new library files also against 2.x `anycubic-cloud-api` 0.4.42, which fixes the same finding) and the
+secret scan. CI, including the library's OpenSSL 4 job.
+
+- **D44, on the real broker.** On OpenSSL 4 the entry loads and cloud MQTT connects: light off/on and part fan 20 % → 0 work
+  over the cloud, where Beta 10 on the same Python could not connect ("Hostname mismatch"). On OpenSSL 3 the same. Both runs:
+  data, options, devices and the filament ledger unchanged, no entity id changed or added, **131 of 131 compared entities match
+  live**. No TLS or certificate message in either log. Both logs end with one Home Assistant warning that a coordinator refresh
+  was still running at shutdown: the harness stops Home Assistant about ten seconds after the last command, during the
+  debounced refresh that command set off (every earlier refresh succeeded); harness timing, not a Beta 11 change.
+- **Library tests:** 499 pass on OpenSSL 4.1.1 and on 3.5.6, and in CI on 3.13, 3.14 and the macOS OpenSSL 4 job. The connect
+  test fails on OpenSSL 4 without the fix (the implementation team's run).
+- **Mutations:** 14 of 16 caught at first. Survivors: removing the length check in `name_matches` (equivalent: the wildcard and
+  exact branches compare label lists of equal length anyway), and not closing a refused socket (no packet could leave, but
+  the socket stayed open): requested as B11-A1, done in anycubic-cloud-client@efa77ea (`test_d44_a_refused_socket_is_closed`),
+  and that mutant is now caught on OpenSSL 3 and 4. The equivalent one stands.
+- **B10-A1:** `test_b10_a1_the_second_unit_on_its_first_slot` fails with `> 0`, passes with `>= 0`. Closed.
+- Similarity: the new library files (`broker_tls.py` and its tests) share at most 2 lines (imports) with the 2.x code, today's
+  0.4.42 `helpers/tls.py` and its tests included; the library as a whole is unchanged (25 and 23: the Agora join fields and the
+  function ids, accepted in September). The integration is unchanged (40/12/7). The secret scan found 0 hits in 201 files.
+- **Clean room.** The implementation was a local subagent with a fresh context (only the brief in #21), barred from
+  `~/Development` and every excluded path, working in its own folder; this machine holds checkouts of the excluded repositories,
+  and the implementation team's log row says so. Its report lists everything it read outside its clones (paho-mqtt, CPython's
+  `ssl.py`, `cryptography`, Homebrew metadata, a plain TLS probe of the broker); none is excluded.
+
+**Result: Beta 11 accepted.** Merged anycubic-cloud-client #8 (`900eafb`), released as 0.1.6, and next #22 (`054d8f9`). The pins
+are `anycubic-lan` 0.1.3 and `anycubic-cloud-client` 0.1.6.
+

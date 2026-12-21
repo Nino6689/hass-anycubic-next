@@ -473,6 +473,10 @@ read. (RFC 6125 would read no common name once any subjectAltName is present.)
 An IP host is still matched only against IP entries. Should any
 subjectAltName at all switch the common name off?
 
+**Answered (PR #22): confirmed, D44 as written.** The chain is pinned to
+Anycubic's own root and the real broker has no subjectAltName at all.
+Closed.
+
 **B11-Q2. D44: the CI Python on OpenSSL 4.** The brief (issue #21) says uv's
 CPython 3.14.11 bundles OpenSSL 4.1.1. Installed by uv 0.13.17 here,
 `cpython-3.14.11-macos-aarch64-none` reports OpenSSL 3.5.10, and the Ubuntu
@@ -484,8 +488,14 @@ gets no OpenSSL 4 job: its cloud MQTT TLS is entirely the library's, and its
 tests replace the MQTT link. Is a macOS runner acceptable, and does the
 integration need its own OpenSSL 4 job?
 
+**Answered (PR #22): confirmed on both.** The macOS job is acceptable, and
+the integration needs no OpenSSL 4 job (its MQTT TLS is the library's). The
+brief was wrong about uv's 3.14.11. Closed.
+
 **B11-Q3. D44: "never `*.com`".** Without a public-suffix list, a wildcard is
 taken only when at least two labels follow it: `*.com` and a lone `*` name
 nothing, while `*.anycubic.com` does. `*.co.uk` (a two-label public suffix)
 would still match `x.co.uk`. **Interim choice:** the two-label rule only, no
 public-suffix list, since the pin is Anycubic's private root. Is that enough?
+
+**Answered (PR #22): yes.** Closed.
