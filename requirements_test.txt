@@ -7,6 +7,9 @@ anycubic-cloud-client==0.1.5
 # 3.13 pin the last one that supports it, or pip backtracks for minutes.
 pytest-homeassistant-custom-component==0.13.316; python_version < "3.14"
 pytest-homeassistant-custom-component; python_version >= "3.14"
+# habluetooth 10 (December 2026) dropped util.recover_adapter, which the
+# test plugin still patches: every test errors at setup on 3.14.
+habluetooth<10; python_version >= "3.14"
 PyTurboJPEG
 ruff
 mypy
