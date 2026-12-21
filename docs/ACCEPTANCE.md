@@ -1363,13 +1363,15 @@ Similarity and the secret scan. CI on Python 3.13 and 3.14.
     `test_d44_rule_names_compare_without_case`, `test_d44_rule_names_compare_without_a_trailing_dot`.
   - A certificate that names another host, or chains to another root, is refused before any MQTT packet is sent, on every
     OpenSSL. The refusal is logged as a certificate error, as today.
-    **Fixed in anycubic-cloud-client@83ad843** (a mismatch closes the socket and raises `ssl.SSLCertVerificationError`, `verify_code` 62, before
-    paho gets the socket; `CloudMqttClient` logs "Anycubic MQTT connection failed: SSLCertVerificationError: … (host=…)") —
+    **Fixed in anycubic-cloud-client@83ad843 and @6cc2cb7** (a mismatch closes the socket and raises `ssl.SSLCertVerificationError`,
+    `verify_code` 62, before paho gets the socket; since 6cc2cb7 a read or write before the handshake runs the handshake and the
+    check first, so a handshake left to OpenSSL's first read or write is checked too; `CloudMqttClient` logs "Anycubic MQTT connection failed: SSLCertVerificationError: … (host=…)") —
     tests `test_d44_another_host_name_is_refused` (`anycubic.com`, `a.mqtt-universe.anycubic.com`,
     `mqtt-universe.anycubic.net`, `mqtt-universe.anycubic.com.example.net`, `127.0.0.1`),
     `test_d44_a_certificate_naming_another_host_is_refused`, `test_d44_a_chain_from_another_root_is_refused`: the local broker
     receives no packet in each, and the log line is checked. The memory-BIO form (asyncio users) checks too:
-    `test_d44_the_memory_bio_form_checks_the_name_too`.
+    `test_d44_the_memory_bio_form_checks_the_name_too`; a first write with no handshake, over a socket and a memory BIO:
+    `test_d44_a_write_before_the_handshake_checks_the_name_too` (fails without 6cc2cb7).
   - The China region is unchanged: no name check there, the chain still verified.
     **Already holds — kept by the fix (anycubic-cloud-client@83ad843):** China gets a plain context as before — tests `test_d44_china_is_unchanged`
     (a certificate for another name connects, another root is refused), `test_d44_the_international_context_checks_the_name_itself`,
@@ -1381,24 +1383,24 @@ Similarity and the secret scan. CI on Python 3.13 and 3.14.
   the fix.
 
   **Every case is in `anycubic-cloud-client` `tests/test_beta11.py` (through `CloudMqttClient` with its own paho-mqtt client,
-  public API only) and `tests/test_broker_names.py` (anycubic-cloud-client@83ad843).** `tests/tls_chain.py` builds the chain at test time (a root with
+  public API only) and `tests/test_broker_names.py` (anycubic-cloud-client@83ad843, @6cc2cb7).** `tests/tls_chain.py` builds the chain at test time (a root with
   `basicConstraints` only; a leaf named only by CN `*.anycubic.com`, `basicConstraints` CA:TRUE as on the real broker, SHA-256
   because `cryptography` no longer signs SHA-1) and serves it from a local TLS MQTT broker that asks for the client
-  certificate; host names resolve to it in the test only. Runs, with `src/` at `main` ("without") and at anycubic-cloud-client@83ad843 ("with"):
+  certificate; host names resolve to it in the test only. Runs, with `src/` at `main` ("without") and at anycubic-cloud-client@6cc2cb7 ("with"):
 
   | Python | OpenSSL | Without the fix | With the fix |
   |---|---|---|---|
-  | Homebrew 3.14.11 (local) | 4.1.1 | `test_d44_the_international_broker_connects` **fails** ("Hostname mismatch, certificate is not valid for 'mqtt-universe.anycubic.com'"); 10 others pass | 497 passed, coverage 99.34 % |
-  | uv 3.13.18 (local) | 3.5.10 | 11 passed | 497 passed, coverage 99.34 % |
-  | CI `test (OpenSSL 4, Homebrew python@3.14, macOS)` | 4.1.1 | — | 497 passed |
-  | CI `test (3.13)`, `test (3.14)` (Ubuntu) | 3.5.5 | — | 497 passed |
+  | Homebrew 3.14.11 (local) | 4.1.1 | `test_d44_the_international_broker_connects` **fails** ("Hostname mismatch, certificate is not valid for 'mqtt-universe.anycubic.com'"); 10 others pass | 498 passed, coverage 99.34 % |
+  | uv 3.13.18 (local) | 3.5.10 | 11 passed | 498 passed, coverage 99.34 % |
+  | CI `test (OpenSSL 4, Homebrew python@3.14, macOS)` | 4.1.1 | — | 498 passed |
+  | CI `test (3.13)`, `test (3.14)` (Ubuntu) | 3.5.5 | — | 498 passed |
 
   The CI job on OpenSSL 4 prints `ssl.OPENSSL_VERSION` and fails unless it is 4.x. uv's CPython 3.14.11 bundles OpenSSL
   3.5.10, not 4 (QUESTIONS B11-Q2), so the job uses Homebrew's `python@3.14`, which links `openssl@4`, on `macos-latest`.
   Also checked locally, not as a test: a leaf of the real shape **signed with SHA-1** (made with the `openssl` tool) connects
   through the 0.1.6 context on OpenSSL 4.1.1 and 3.5.10, and `anycubic.com` is refused on both.
 - A library release (`anycubic-cloud-client` 0.1.6) and the integration's pin moved to it.
-  **Done in anycubic-cloud-client@83ad843** (version 0.1.6; not tagged or published) **and hass-anycubic-next@6ee2f02** (`manifest.json` and `requirements_test.txt` pin
+  **Done in anycubic-cloud-client@83ad843** (version 0.1.6, branch head `02b5b87`; not tagged or published) **and hass-anycubic-next@6ee2f02** (`manifest.json` and `requirements_test.txt` pin
   `anycubic-cloud-client==0.1.6`; until it is on PyPI, CI installs it from the library's `clean/beta11` branch first, the
   `LIBRARY_SOURCE` step in `.github/workflows/tests.yaml`, which goes once 0.1.6 is published).
 
