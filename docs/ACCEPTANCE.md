@@ -1228,3 +1228,47 @@ test on 3.0.0b8 (`f226aee`) as a control. 19 mutations of the new code. Similari
 
 **Result: Beta 9 accepted.** Merged next #18 (`727d017`). No library changed: the pins stay at `anycubic-lan` 0.1.3 and
 `anycubic-cloud-client` 0.1.5.
+
+## Beta 10 — a report from 2.9.13-beta.3 (D43)
+
+D43 is a report from 2.9.13-beta.3, fixed in 2.x for 2.9.13-beta.4 (with `anycubic-cloud-api` 0.4.41). 3.0 has the same
+behaviour, found by reading 3.0.0-beta.9.
+
+### D43. A slot in status 5 names the feeding slot only when it is the one slot that says so
+- **Source.** hass-anycubic #51, fourth report (Kobra 4, `model_id` 20028, two ACE 2 Pro, `model_id` 40002, cloud with slicer
+  sign-in and MQTT, 2.9.13-beta.3). A four-colour test print with every counter reset to 0 first: the slicer's colours were
+  mapped by hand to ACE 1 slots 1 and 2 and ACE 2 slots 1 and 2. Three diagnostics files: before, mid-print and after.
+
+  | Reel | Slicer estimate | Charged |
+  |---|---|---|
+  | ACE 1 slot 1 | 2.54 g | 3.3 g |
+  | ACE 1 slot 2 | 1.06 g | 3.08 g |
+  | ACE 2 slot 1 (slot 5) | 2.66 g | 0 g |
+  | ACE 2 slot 2 (slot 6) | 1.94 g | 1.74 g |
+
+  Slot 6 was charged only because its reel's colour matched the job's colour exactly. The rest was split by which slot was seen
+  feeding, and the second unit was never seen feeding.
+- **Facts from the files.** In every file, every slot of both units that holds a reel has `status` 5, whether or not it is
+  feeding. On the account's printer list, the unit feeding reads `status` 2 with its `loaded_slot`, and the other unit reads
+  `status` 1 and `loaded_slot` −1. Mid-print in this report that was the first unit on its slot 2 (0-based 1); in the first #51
+  file it was the second unit on its slot 2. So on an ACE 2 Pro, status 5 means "a reel is loaded in this slot", not "this slot
+  feeds". The fallback in B15 was taken from a Kobra S1 with one ACE Pro, where only the feeding slot read 5 (`[4, 4, 5, 4]`).
+- **Observed in 3.0 by reading.** The first unit's loaded slot falls back to the first slot in status 5 when its `loaded_slot`
+  reads −1 (B15, the first unit only). With two ACE 2 Pro:
+  - while the second unit feeds, the first reads as loaded on its slot 1 too. Two units report a slot, D36 guesses nothing, and
+    the grams fed from the second unit go to no reel.
+  - while neither unit feeds (between colour changes, or while the printer heats), the first unit's slot 1 reads as feeding and
+    is charged.
+- **Expected:**
+  - The status-5 fallback gives a slot only when exactly one slot of that unit is in status 5. With none, or with two or more,
+    the unit has no loaded slot when its `loaded_slot` reads −1.
+  - The fallback gives no slot while another unit of the same printer reports its own `loaded_slot` of 0 or more. Every unit
+    feeds the one nozzle.
+  - A unit whose own `loaded_slot` is 0 or more, and a slot the printer's last feed report named (D10, D13), are unchanged.
+  - Kobra S1 with one ACE Pro, `loaded_slot` −1 and slot statuses `[4, 4, 5, 4]`: still slot 3 (B15 holds there).
+  - BEHAVIOUR B15 gets the first two points as a note.
+- Tests: two units of four reels each, every slot in status 5. First unit −1 and second 0 feeds slot 5, and second 1 feeds slot 6.
+  First unit 1 and second −1 feeds slot 2. Both −1 feeds no slot, and a job that rises meanwhile is charged to no reel. One unit,
+  −1, every slot in status 5: no loaded slot. The Kobra S1 case above: slot 3. First unit `[4, 5, 4, 4]` at −1 and second unit
+  at 3: slot 8. The #51 print through the ledger: with the polls of the mid-print file plus polls with the second unit feeding,
+  slots 5 and 6 are charged, and slot 1 is not charged for the polls when neither unit feeds.
