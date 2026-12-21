@@ -1295,3 +1295,34 @@ behaviour, found by reading 3.0.0-beta.9.
   boxes, the second unit feeding on its slots 1 and 2, and reports between with neither feeding: slots 2, 5 and 6 charged by
   what each fed, slot 1 never (`test_d43_the_51_print_through_the_ledger`; a rise while neither feeds goes to the slot that
   fed last, as D24 says: QUESTIONS B10-Q3). No library changed (QUESTIONS B10-Q1).
+
+### Beta 10 acceptance — 2026-12-21, `clean/beta10` @ `ce78e87` with `anycubic-lan` 0.1.3 and `anycubic-cloud-client` 0.1.5
+
+**Method.** The upgrade test over a fresh snapshot of the live install (3.0.0b9, 149 entities, three devices including a second-ACE
+device that never reports), Home Assistant 2026.12.3, the real Kobra S1 in cloud mode (`--cloud-only`: the entry's LAN Mode is off)
+with one ACE Pro, idle, `--actuate`. The same test on `main` at `e379d33` (3.0.0b9) as a control. 8 mutations of the new code.
+Similarity and the secret scan. CI on Python 3.13 and 3.14.
+
+- The entry loads; data, options, devices and the filament ledger are unchanged, no entity id changed and none was added. **130 of
+  131 compared entities match live** in value and unit; the control matched all 131. Actuation (light off/on, part fan 20 % → 0)
+  works over cloud MQTT. The only log line is Home Assistant's custom-integration notice.
+- **D43, on the real printer.** The one difference is `sensor.…_ace_loaded_slot`: live 3.0.0b9 reads 1, Beta 10 reads no value.
+  The printer was idle: the ACE Pro's box reads `status` 1 and its own `loaded_slot` −1, and its slots read `[5, 5, 5, 4]`, every
+  slot holding a reel in status 5. 3.0.0b9's "1" came from the old first-status-5 fallback, the false "feeding slot 1" of #51;
+  Beta 10 gives no slot, as D43 says for one unit with several slots in status 5. **New fact:** this Kobra S1 (firmware 2.7.2.7,
+  ACE Pro 1.3.863) also marks every reel slot 5 while idle, so B15's `[4, 4, 5, 4]` was a mid-print reading, not the S1's rule.
+  While it prints the box names its own slot (D43's third point), so nothing is lost. No print was run.
+- **Mutations:** 7 of 8 caught (one slot or several in status 5, the other-unit limit dropped, the unit's own slot 0, the status
+  test inverted, the fallback on every unit, no fallback at all, the feed report no longer winning). The survivor reads "another unit's own `loaded_slot` 0 or more" as "above 0": no test has the other unit
+  on its first slot. The code is right; the test is requested as B10-A1 (QUESTIONS) for the next beta. The suite passes locally
+  (609) and in CI on 3.13 and 3.14 (with `habluetooth<10` for 3.14, `e379d33`).
+- Similarity unchanged (integration 40/12/7: the error-code table, filament densities and imports; 1 in the files this beta changed),
+  compared against 2.x 2.9.13-beta.4 and its library 0.4.41, which fix the same report. The secret scan found 0 hits in 150 files.
+- **Found while testing, not a Beta 10 change.** Anycubic's international MQTT broker presents a certificate for `*.anycubic.com`,
+  issued by "AC Root CA", with no subjectAltName: it matches the host only through the common name. OpenSSL 4 no longer falls back
+  to the common name, so a Python built on OpenSSL 4 refuses the broker ("Hostname mismatch") and cloud MQTT stops; OpenSSL 3.5
+  (Home Assistant's today) accepts it. A future beta must keep cloud MQTT working when Home Assistant moves to OpenSSL 4 (PROTOCOL
+  already warns of the missing subjectAltName); the acceptance runs now use a Python on OpenSSL 3.5.
+
+**Result: Beta 10 accepted.** Merged next #20 (`f8e44d1`). No library changed: the pins stay at `anycubic-lan` 0.1.3 and
+`anycubic-cloud-client` 0.1.5.

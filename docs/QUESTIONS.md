@@ -413,6 +413,11 @@ unchanged, so Beta 10 needs no library release and the pins stay at
 libraries' property also give a slot only when exactly one slot is in
 status 5 (D43's first point), for other users of the libraries?
 
+**Answered (PR #20): leave the libraries as they are for Beta 10.** D43's
+second limit needs every unit, so the integration is its place. Whether
+`AceBox.loaded_slot` should also apply D43's first limit goes to each
+library's own list for its next release. Closed for 3.0.
+
 **B10-Q2. D43: "reports its own `loaded_slot`".** The second limit is read
 from each other unit's reported `loaded_slot` field as it stands in the
 printer's state (after D12's merge of the printer's own reports over a
@@ -420,6 +425,8 @@ polled record), 0 or more. A slot named only by a feed report (D10, D13) is
 not "its own": while such a slot stands it already wins on its own unit and
 clears the others (`fed_slots`), so it never meets the fallback. The
 fallback stays on the first unit only, as before. Confirm.
+
+**Answered (PR #20): confirmed** as written. Closed.
 
 **B10-Q3. D43: a rise while neither unit feeds, mid-job.** D43's test "both
 −1 feeds no slot, and a job that rises meanwhile is charged to no reel" holds
@@ -430,3 +437,17 @@ seen is kept"); it is never booked to the first unit's slot 1 by the
 fallback any more. **Interim choice:** D24 unchanged
 (`test_d43_the_51_print_through_the_ledger` books those rises to the slot
 that fed last). Should such rises go to no slot instead?
+
+**Answered (PR #20): keep D24.** On a two-unit printer that gap is the
+filament change, and its purge comes from the reel that last fed or the one
+loading; the slicer's totals include the purge. A run not yet seen feeding
+still books nothing. Closed.
+
+**B10-A1. D43: the other unit on its first slot (acceptance request, open).**
+Mutation testing of `Printer._status_loaded_slot` caught 7 of 8 mutants. The
+survivor reads the second limit as "another unit's own `loaded_slot` above
+0" instead of "0 or more": no test has the other unit on its first slot.
+Add one case: first unit `[4, 5, 4, 4]` at −1, second unit's own
+`loaded_slot` 0 → loaded slot 5. It must fail with `> 0`. The code is right
+today (read, and the live printer behaves as D43 says), so Beta 10 ships
+without it; the test goes in with the next beta.
