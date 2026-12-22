@@ -1546,3 +1546,41 @@ of the code and the secret scan; CI.
 
 **Result: Beta 12 accepted.** Merged next #24 (`0a5c263`). Open: the card in the same five languages (B12-Q1, D46).
 
+## Beta 13 — the card in five more languages (D46)
+
+### D46. The card and the panel are translated into German, Spanish, French, Dutch and Simplified Chinese
+- **Source.** B12-Q1. Beta 12 translated the integration, but the card's and panel's own strings
+  (`frontend/src/localize/languages/`) are English only: the `de`, `es`, `fr`, `nl` and `zh-Hans` files are `{}`, so a user on
+  one of those languages sees the integration in their language and the card in English, side by side. FRONTEND §5.1 says
+  all six are complete, which is not yet true. This blocks 3.0 becoming the stable release.
+- **Expected:**
+  - `de.json`, `es.json`, `fr.json`, `nl.json` and `zh-Hans.json` in `frontend/src/localize/languages/` each have exactly the
+    keys of `en.json` (233 strings today; no missing key, no extra key) and every string keeps exactly the placeholders of its
+    English string (`{name}`-style, same names, same count).
+  - The keys under `card.monitored_stats` are stat values the card looks up by (FRONTEND §5.3) and stay as they are, spaces
+    included; only their strings are translated.
+  - The translations are made fresh from 3.0's own `en.json`: never taken from 2.x or from any excluded source. The same
+    thing is called the same in the card and in the integration: 3.0's own `custom_components/anycubic_cloud/translations/`
+    (Beta 12) are the reference for entity names, states, actions and settings, and Home Assistant core's translations may be
+    read for standard words, as in D45. The same form of address as Beta 12 (`du`, `tú`, `vous`, `je`).
+  - A sentence that has a word filled in reads correctly in every language. Today `card.print_settings.confirm_message`
+    ("Do you want to {action} the print?") is filled with `common.actions.pause`, `resume` or `cancel`, which are button
+    labels. Where a language needs a different form of the word there, add keys (FRONTEND §5.3 allows new keys) instead of
+    shipping a sentence that reads wrong; English shows the same text as today.
+  - Product and model names are not translated (Anycubic, Kobra, ACE Pro, ACE 2 Pro, Slicer Next, LAN Mode where it names
+    the printer's own setting). Units stay as they are. The second unit is "second ACE", never "ACE 2", as in D45.
+  - The lookup is unchanged (FRONTEND §5.2): the exact language, then its base language, then English, per key. So `de-CH`
+    now shows German, and a key missing from a language still falls back to English.
+  - Nothing a user stored changes: card configurations, dashboards, entity ids and the integration's data are untouched.
+  - FRONTEND §5.1 states what is true, and the comment in `frontend/src/localize/index.ts` saying only English is written goes.
+  - The frontend's version is raised (`frontend/package.json` and `frontend/python/pyproject.toml`, the next 1.0.0 beta), and
+    the integration's to `3.0.0b13`; the README's language line says the card is translated too.
+- Tests (vitest, in `frontend/tests/`): for each language, the key set equals `en.json`'s and each string's placeholders
+  equal its English string's; a key added to `en.json` alone makes those fail until every language has it; the
+  `monitored_stats` keys are the same in every language; the confirmation sentence filled with each of pause, resume and
+  cancel, in each language, contains no `{` and no English word; `localize("de-CH", …)` gives German and a missing key still
+  gives English. The existing tests that expected English for `de-CH` and `fr` change to the translated text. The frontend CI
+  (lint, type-check, unit tests, build, the Python package check) and the integration's CI pass.
+- The specification team builds the bundles from the merged commit for the release (`npm run build`), as for every beta;
+  the implementation team doesn't commit build output.
+
