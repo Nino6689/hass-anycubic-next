@@ -1857,3 +1857,28 @@ compared with Beta 13's. The diff read for scope; CI.
 
 **Result: M1 accepted.** Merged next #29. It ships with Beta 14.
 
+### Beta 14 acceptance — 2026-12-22, `clean/beta14` @ `ef8ce81` with `anycubic-lan` 0.1.3 and `anycubic-cloud-client` 0.1.6
+
+**Method.** The upgrade test over a fresh snapshot of the live install (3.0.0b13), Home Assistant 2026.12.3, the real Kobra S1
+in cloud mode (`--cloud-only`), idle, with `--actuate`, the bundles built from `ef8ce81` served from `www/`, and the panel and
+card photographed in WebKit with the browser in German. A clean `npm ci`, `npm audit`, the unit tests and the build. Six
+mutations of the formatter. The changed TypeScript compared with the 2.x card's source; the secret scan; CI.
+
+- **D47 on screen.** The same test card that showed `25.00°C` at Beta 13 shows **`Düse 25,00°C`** and `Heizbett 21,00°C`; the
+  panel (with `round`) shows `25°C`. Layer, clock and duration as before.
+- **Upgrade.** The entry loads; data, options, devices and the filament ledger unchanged; no entity id changed or added;
+  **131 of 131 compared entities match live**; light off/on and part fan 20 % → 0 work over the cloud.
+- **Mutations: 6 of 6 caught** — `decimal_comma` written as English, grouping kept under `none`, a missing format ignoring the
+  language, decimals dropped, a cost without currency losing its decimals, `quote_decimal` following the language; with the
+  implementation team's checks of the `toFixed` guard and of the step chips (label raw; formatted label sent).
+- **B14-A1** done in `5995e38`: the move pad's step labels read `0,1 mm` in German, the value sent is unchanged. B14-Q1–Q4
+  answered; FRONTEND §4.1 updated by the specification team (`d0cc448`).
+- `npm audit`: 0 vulnerabilities after the rebase onto M1. 162 unit tests (124 before); CI: all 8 checks pass.
+- Similarity: the changed TypeScript shares at most 4 lines (generic CSS already in `card.ts`) with the 2.x card's source.
+  The formatter follows Home Assistant's own frontend's behaviour (`format_number.ts`, Apache-2.0, read for behaviour
+  only, as the implementation team's log row says). The secret scan found 0 hits in the 19 changed files.
+- **Clean room.** A local subagent with a fresh context (#28 and the answers on PR #30), barred from `~/Development` and every
+  excluded path, in its own folder; its log row lists what it read outside its clone, none of it excluded.
+
+**Result: Beta 14 accepted.** Merged next #30. It also carries M1.
+
