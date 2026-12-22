@@ -518,6 +518,8 @@ Assistant's own terms alone; the card is not translated in this beta, which
 D45 does not ask for. Should the card get the same five languages in a later
 beta, from the same words?
 
+**Answered (PR #24): yes, in the next beta (D46),** from the integration's words in this beta, before 3.0.0 stable. FRONTEND §5.1 overstated what was there; this beta did not need it. Open as D46.
+
 **B12-Q2. D45: the printer's menu path.** Three strings tell the user where
 LAN Mode is on the printer: "Settings → Network → LAN Mode" (and "Settings →
 Network"). D45 keeps "LAN Mode" as the printer's screen shows it, and the
@@ -525,6 +527,8 @@ spec does not say how the screen words "Settings" and "Network" in other
 languages. **Interim choice:** the whole path is kept in English in every
 language, like the setting's name. Does the printer show these menus
 translated, and if so, in which words?
+
+**Answered (PR #24): keep the path in English.** The printer's screen language is the user's choice and its words in other languages are not known to us, so the English path is the safe reference. Closed.
 
 **B12-Q3. D45: HACS and the repository's topics.** HACS validation
 (`hacs/action`) passes nine of its ten checks; the tenth fails with "The
@@ -534,8 +538,12 @@ files. Could the repository get topics (for example `home-assistant`,
 `hacs`, `integration`, `anycubic`, `3d-printing`), after which the ignore
 goes?
 
+**Answered (PR #24): done.** The repository has the topics `home-assistant`, `hacs`, `integration`, `anycubic` and `3d-printing`, and the `ignore: topics` line is gone (hass-anycubic-next@c6ee12b); all ten HACS checks pass. Closed.
+
 **B12-Q4. D45: "Secondary ACE".** The second ACE's entities are named
 "Secondary ACE …" in English. **Interim choice:** each language says "second
 ACE" (`zweite ACE`, `segundo ACE`, `deuxième ACE`, `tweede ACE`,
 `第二台 ACE`), never "ACE 2", which reads as the product ACE 2 Pro. Is that
 right?
+
+**Answered (PR #24): yes, "second ACE", never "ACE 2".** Closed.

@@ -1519,3 +1519,30 @@ are `anycubic-lan` 0.1.3 and `anycubic-cloud-client` 0.1.6.
   the titles are read through `homeassistant.helpers.translation` in German.) Without `de.json` it fails on the first
   name. The suite passes locally (640, coverage 97.37 %, uv Python 3.13) and in CI on 3.13 and 3.14, with the three
   validation jobs.
+
+### Beta 12 acceptance — 2026-12-22, `clean/beta12` @ `c6ee12b` with `anycubic-lan` 0.1.3 and `anycubic-cloud-client` 0.1.6
+
+**Method.** The upgrade test over a fresh snapshot of the live install (3.0.0b11, 149 entities, three devices), Home Assistant
+2026.12.3, the real Kobra S1 in cloud mode (`--cloud-only`), idle, `--actuate`, on OpenSSL 3.5.10. The five files compared
+with the 2.x translations (the specification team may read them); a reading of random strings in each language; similarity
+of the code and the secret scan; CI.
+
+- **Upgrade.** The entry loads; data, options, devices and the filament ledger unchanged; no entity id changed or added;
+  **131 of 131 compared entities match live**; light off/on and part fan 20 % → 0 work over the cloud. The same figures as
+  Beta 11: translations change no stored data. (The harness runs Home Assistant in English; ids already in the registry keep
+  their id in every language, and the German case of new ids is `test_d45_german_install`.)
+- **Not copied from 2.x.** Strings identical to 2.x's are short labels, which two translations of the same English word
+  share anyway: 162 in `de`, 118 in `es`, 156 in `fr`, 122 in `nl`, 151 in `zh-Hans`, of 742 each, and in `de` only 3 of
+  30 characters or more. No sentence matches. The nearest long
+  strings are one entity label repeated per slot, worded differently.
+- **Quality.** Random strings in every language read naturally and use Home Assistant's terms; "LAN Mode" and the printer's
+  menu path kept in English (B12-Q2), "second ACE" for the second unit (B12-Q4).
+- **CI:** Hassfest, Hassfest's translation schema over every language, HACS (all ten checks since B12-Q3), Ruff, Mypy
+  (strict), Pytest on 3.13 and 3.14 (640 tests, 97.37 %).
+- Similarity: the integration is unchanged (40/12/7). The secret scan found 0 hits in the 12 changed files.
+- **Clean room.** The implementation was a local subagent with a fresh context (only the brief in #23), barred from
+  `~/Development` and every excluded path, in its own folder; its log row lists what it read outside its clone (Home
+  Assistant's own translations and hassfest), none of it excluded.
+
+**Result: Beta 12 accepted.** Merged next #24 (`0a5c263`). Open: the card in the same five languages (B12-Q1, D46).
+
