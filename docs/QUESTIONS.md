@@ -647,3 +647,46 @@ to the fixed versions (`typescript-eslint` `^8.76.0`), so that an install
 without the lockfile can't pick a vulnerable one?
 
 **Answered (PR #29): raise `typescript-eslint`'s range to `^8.76.0`.** Done in hass-anycubic-next@2c7a629; the lockfile already had 8.76.0. Closed.
+
+## Beta 14 — D47 (implementation team, 2026-12-22)
+
+Interim choices are in place in `frontend/src/lib/number.ts` and its callers
+(hass-anycubic-next@afe4d28); each changes only how a number is written and no
+stored data.
+
+**B14-Q1. D47: the "quote_decimal" number format.** D47 lists six values of
+`hass.locale.number_format`; Home Assistant's profile offers a seventh,
+"quote_decimal" (`1'234.5`, as in Switzerland). **Interim choice:** it is
+taken and written as Swiss German (Intl locale `de-CH`: an apostrophe between
+thousands and a decimal point), as Home Assistant's own cards write it. Any
+other value the card does not know follows the display language. Is that
+right, or should "quote_decimal" follow the language like an unknown value?
+
+**B14-Q2. D47: where the currency symbol goes when the setting is not
+"language".** "Cost with a currency … keeps doing so, now with the same
+separator choice." Intl's currency format places the symbol by locale, so the
+locale the setting picks decides the symbol's place too: German with
+"comma_decimal" writes `€1,234.50`, English with "decimal_comma" `1.234,50 €`,
+and "none" `€1234.50`. **Interim choice:** the whole currency format follows
+the setting's locale, as Home Assistant's own frontend does. Should the
+symbol instead stay where the display language puts it, with only the
+separators changed (`1,234.50 €` for German with "comma_decimal")?
+
+**B14-Q3. D47: the move pad's step chips.** The move pad shows the
+`axis_step` select's options as chips (for example `0.1`, `1`, `10`), and a
+tap sends that option back to Home Assistant unchanged. **Interim choice:**
+the chips show the option text as it is (`0.1` in German too), as Home
+Assistant's own select shows a select's options; slot numbers and drying
+preset numbers, which are names (`1`–`4`), are also left as they are. Should
+the chips be written in the user's number format (`0,1`), still sending the
+option unchanged?
+
+**B14-Q4. D47: clock times and FRONTEND §4.1.** The ETA's clock time
+(`14:05`, `2:05 pm`) and its weekday are times, which Home Assistant sets
+with a separate "time format" setting, and the card already follows
+`use_24hr` for them. **Interim choice:** clock times are unchanged; durations
+(`5h 3m`) pass their numbers through the formatter, which only shows for 1000
+days or more. FRONTEND §4.1's "Value formatting" does not yet say that numbers
+follow the user's number format; the implementation team left the
+specification text as it is. Should FRONTEND §4.1 say so, and should the ETA
+follow `hass.locale.time_format` later?
