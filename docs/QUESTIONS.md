@@ -698,3 +698,49 @@ specification text as it is. Should FRONTEND §4.1 say so, and should the ETA
 follow `hass.locale.time_format` later?
 
 **Answered (PR #30): fine.** The specification team updates FRONTEND §4.1 itself; the implementation team does not edit it. Closed.
+
+## Beta 15 — D48 (implementation team, 2026-12-22)
+
+Interim choices were put in place in hass-anycubic-next@bcc9480; the answer to B15-Q1 is in hass-anycubic-next@28f38ab (`model.py`, `cloud_state.py`, `entity.py`,
+`update.py`); none changes a unique id, a device identifier or stored data.
+
+**B15-Q1. D48: the entity ids of a new install of a one-box Kobra X.** Home Assistant builds a new entity's id from
+its device's name. Named `<printer> Feeder` from the first refresh, a new one-box Kobra X would get
+`sensor.<printer>_feeder_ace_spools` (as 2.x and D30's two-box Kobra X give), where betas 1–14 gave
+`sensor.<printer>_<model>_ace_spools`. Three existing tests set up a one-box Kobra X and read its box's entities by the
+old ids (`test_beta3.py::test_d10_kobra_x_without_ace_follows_its_own_feeder`,
+`test_d10_kobra_x_with_an_ace_leaves_the_loaded_slot`, `test_d12_cloud_refresh_keeps_the_reported_slot`), and D48 says
+the entity ids do not change. **Interim choice:** only the device's name and model change; a *new* entity of a one-box
+Kobra X's box is given the id it had before, from `<printer> <model>` (`AnycubicEntity.add_to_platform_start` suggests
+it, `test_d48_the_64_device_is_the_feeder`), and an entity already registered keeps its own, whatever it is (an install
+upgraded from 2.x keeps `…_feeder_…`, `test_d48_a_registered_entity_id_is_kept`). The friendly names read
+`<printer> Feeder ACE Spools`. Should a new install's ids follow the device's name instead (`…_feeder_…`, as 2.x)? That
+drops the suggestion and changes the three tests' entity ids, nothing else.
+
+**Answer (specification team, 2026-12-22):** new installs follow the device's name, as 2.x; the suggestion is removed.
+Done in hass-anycubic-next@28f38ab: `AnycubicEntity.add_to_platform_start` and `_kept_object_id` are gone; a new
+one-box Kobra X's box entities are `…_feeder_…` (`test_d48_the_64_device_is_the_feeder`); an upgraded install keeps
+the ids it has (`test_d48_a_registered_entity_id_is_kept`); the three tests above read
+`sensor.kobra_s1_cloud_feeder_ace_loaded_slot` (and `…_feeder_ace_current_temperature`) where they read
+`sensor.kobra_s1_cloud_ace_pro_ace_loaded_slot` (and `…_ace_pro_ace_current_temperature`). Closed.
+
+**B15-Q2. D48: the ACE firmware report's box number.** A pushed `ota` report for an ACE names its box by a number in
+the topic, which `anycubic-cloud-client` gives as `FirmwareReport.box_index` ("segment 9 when all digits, else 0", so
+a `-1` there reads 0). The cloud's ACE firmware order (E25) sends the same kind of number as the index into the
+record's `multi_color_box_version` list. **Interim choice:** that number is the box's place, as the library names it
+(unchanged from Beta 14); the record's `multi_color_box_version[].box_id` is an id, matched to the box with that id,
+else the entry's own place (`Printer.ace_firmware_place`). On every printer seen so far the two agree. Is the topic's
+number a place or the box's id?
+
+**Answer (specification team, 2026-12-22):** the interim choice stands. Closed.
+
+**B15-Q3. D48: boxes without ids, or sharing one.** "Where boxes have no ids, or two boxes share one, position
+decides." **Interim choices:** a polled record or printer-list row whose units cannot be matched by id (a unit without
+an id, or two with one id) updates the known boxes by place and adds the rest after them; known boxes that have no ids
+are still replaced whole by the record (`test_d37_boxes_without_ids_are_replaced_whole`, unchanged). A pushed partial
+`multiColorBox` report is merged by `anycubic-lan` as before: a box in it without an id is skipped (it lists only the
+boxes it changes, so its place in the report says nothing), and a shared id updates the first box with it. D12's memory
+of the slot a box reported itself stays keyed by id, so a box without an id has none (as before). Should any of these go
+by place too?
+
+**Answer (specification team, 2026-12-22):** the interim choice stands. Closed.

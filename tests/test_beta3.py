@@ -290,7 +290,7 @@ async def test_d10_kobra_x_without_ace_follows_its_own_feeder(
     cloud.printers[cp.PRINTER_ID]["machine_type"] = 20030
     cloud.printers[cp.PRINTER_ID]["is_printing"] = 2
     await _cloud(hass)
-    sensor = f"sensor.{C}_ace_pro_ace_loaded_slot"
+    sensor = f"sensor.{C}_feeder_ace_loaded_slot"
     assert _state(hass, sensor) == "2"
     caplog.clear()
     with caplog.at_level(logging.DEBUG):
@@ -313,7 +313,7 @@ async def test_d10_kobra_x_with_an_ace_leaves_the_loaded_slot(
 ) -> None:
     cloud.printers[cp.PRINTER_ID]["machine_type"] = 20030
     await _cloud(hass)
-    sensor = f"sensor.{C}_ace_pro_ace_loaded_slot"
+    sensor = f"sensor.{C}_feeder_ace_loaded_slot"
     assert _state(hass, sensor) == "2"
     # The observed sequence: own feeder 1 → 1 → 2, then ACE unit 1 ch 1, ch 2.
     for state, data in (
@@ -473,8 +473,8 @@ async def test_d12_cloud_refresh_keeps_the_reported_slot(
     cloud.printers[cp.PRINTER_ID]["machine_type"] = 20030
     cloud.printers[cp.PRINTER_ID]["is_printing"] = 2
     entry = await _cloud(hass)
-    sensor = f"sensor.{C}_ace_pro_ace_loaded_slot"
-    temperature = f"sensor.{C}_ace_pro_ace_current_temperature"
+    sensor = f"sensor.{C}_feeder_ace_loaded_slot"
+    temperature = f"sensor.{C}_feeder_ace_current_temperature"
     # No printer report yet: the cloud's value.
     assert _state(hass, sensor) == "2"
     cloud.feed(cp.mqtt("print", "update", "updated", {"channel_no": 4}))
