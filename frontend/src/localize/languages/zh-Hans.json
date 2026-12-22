@@ -1,1 +1,327 @@
-{}
+{
+  "title": "Anycubic 打印机",
+  "common": {
+    "actions": {
+      "cancel": "取消",
+      "pause": "暂停",
+      "print": "打印",
+      "resume": "继续",
+      "yes": "是",
+      "no": "否",
+      "save": "保存",
+      "close": "关闭",
+      "delete": "删除",
+      "refresh": "刷新"
+    },
+    "messages": {
+      "refresh_unavailable": "无法通过当前连接获取此列表，因此已关闭刷新。",
+      "no_printer": "未选择打印机",
+      "page_not_found": "此地址下没有内容。",
+      "unknown": "未知"
+    },
+    "states": {
+      "printing": "打印中",
+      "paused": "已暂停",
+      "finished": "已完成",
+      "failed": "失败",
+      "cancelled": "已取消",
+      "downloading": "下载中",
+      "checking": "检查中",
+      "preheating": "预热中",
+      "slicing": "切片中",
+      "levelling": "调平中",
+      "idle": "空闲",
+      "unknown": "未知",
+      "offline": "离线",
+      "moving": "移动中",
+      "busy": "忙碌",
+      "available": "就绪",
+      "operational": "就绪",
+      "free": "就绪"
+    },
+    "values": {
+      "online": "在线",
+      "offline": "离线",
+      "drying": "烘干中",
+      "not_drying": "未在烘干",
+      "available": "可用",
+      "busy": "忙碌",
+      "update_available": "有可用更新",
+      "up_to_date": "最新",
+      "minutes": "分钟",
+      "layers": "层"
+    }
+  },
+  "card": {
+    "fallback_name": "3D 打印机",
+    "buttons": {
+      "print_settings": "打印设置",
+      "dry": "烘干",
+      "runout_refill": "断料续料",
+      "toggle_body": "显示或隐藏详情",
+      "light": "打印机灯光",
+      "power": "打印机电源"
+    },
+    "controls": {
+      "pause": "暂停",
+      "resume": "继续",
+      "cancel": "取消",
+      "confirm_cancel": "要停止此次打印吗？停止后将无法继续。"
+    },
+    "progress": {
+      "layer": "第 {current} 层，共 {total} 层"
+    },
+    "media_view": {
+      "tabs": {
+        "camera": "摄像头",
+        "preview": "打印预览",
+        "printer": "打印机",
+        "printer_model": "打印机与模型"
+      },
+      "live": "实时",
+      "preview_alt": "当前打印任务的预览图",
+      "camera_unavailable": "摄像头暂时不可用。",
+      "player_unavailable": "无法加载视频播放器。",
+      "starting": "正在启动视频…"
+    },
+    "move": {
+      "title": "移动轴",
+      "step": "步长",
+      "home_all": "所有轴归零",
+      "home_xy": "X/Y 归零",
+      "home_z": "Z 归零",
+      "motors_off": "释放电机",
+      "x_plus": "X+",
+      "x_minus": "X−",
+      "y_plus": "Y+",
+      "y_minus": "Y−",
+      "z_plus": "Z 上升",
+      "z_minus": "Z 下降",
+      "moving": "移动中…",
+      "failed": "打印机拒绝了该移动。请先单独将 Z 轴归零，然后重试。"
+    },
+    "sections": {
+      "filament": "耗材",
+      "insights": "用量与成本"
+    },
+    "insights": {
+      "job_cost": "本次打印",
+      "last_job_cost": "上次打印",
+      "filament_cost_total": "耗材总花费",
+      "job_filament_required": "本次打印需要",
+      "job_filament_shortfall": "缺少",
+      "nozzle_wear_percent": "喷嘴磨损",
+      "spool_inventory_remaining": "料盘剩余",
+      "insufficient": "已装载的料盘可能没有足够的耗材完成此次打印。",
+      "empty": "打印完成并填写料盘重量后，这里会显示数据。"
+    },
+    "monitored_stats": {
+      "ETA": "预计完成",
+      "Elapsed": "已用时间",
+      "Remaining": "剩余时间",
+      "Status": "状态",
+      "Online": "连接",
+      "Availability": "打印机",
+      "Project": "文件",
+      "Layer": "层",
+      "Hotend": "喷嘴",
+      "Bed": "热床",
+      "T Hotend": "喷嘴目标",
+      "T Bed": "热床目标",
+      "Dry Status": "烘干",
+      "Dry Time": "烘干剩余",
+      "Speed Mode": "速度",
+      "Fan Speed": "模型风扇",
+      "On Time": "曝光时间",
+      "Off Time": "灭灯时间",
+      "Bottom Time": "底层曝光时间",
+      "Model Height": "模型高度",
+      "Bottom Layers": "底层数",
+      "Z Up Height": "抬升高度",
+      "Z Up Speed": "抬升速度",
+      "Z Down Speed": "下降速度"
+    },
+    "print_settings": {
+      "heading": "打印设置",
+      "confirm_heading": "您确定吗？",
+      "confirm_message": "您要{action}打印吗？",
+      "label_speed_mode": "速度",
+      "label_nozzle_temp": "喷嘴目标温度（°C）",
+      "label_hotbed_temp": "热床目标温度（°C）",
+      "label_fan_speed": "模型风扇（%）",
+      "label_aux_fan_speed": "辅助风扇（%）",
+      "label_box_fan_speed": "腔体风扇",
+      "print_pause": "暂停",
+      "print_resume": "继续",
+      "print_cancel": "取消打印",
+      "save_speed_mode": "应用速度",
+      "save_target_nozzle": "应用喷嘴温度",
+      "save_target_hotbed": "应用热床温度",
+      "save_fan_speed": "应用风扇",
+      "save_aux_fan_speed": "应用辅助风扇",
+      "save_box_fan_speed": "应用腔体风扇"
+    },
+    "drying_settings": {
+      "heading": "耗材烘干",
+      "button_preset": "预设 {number}",
+      "button_stop_drying": "停止烘干",
+      "button_minutes": "分钟"
+    },
+    "spool_settings": {
+      "heading": "槽位 {slot}",
+      "label_select_material": "材料",
+      "label_select_colour": "颜色",
+      "label_preset_colours": "已保存的颜色",
+      "placeholder_material": "请选择…"
+    },
+    "configure": {
+      "tabs": {
+        "main": "常规",
+        "stats": "行",
+        "colours": "颜色"
+      },
+      "labels": {
+        "printer_id": "打印机",
+        "vertical": "将图片放在详情上方",
+        "round": "数字取整",
+        "use_24hr": "24 小时制",
+        "show_settings_button": "始终提供打印设置",
+        "always_show": "空闲时保持详情展开",
+        "temperature_unit": "温度单位",
+        "light_entity_id": "灯光",
+        "power_entity_id": "电源开关",
+        "camera_entity_id": "摄像头",
+        "scale_factor": "图片宽度",
+        "slot_colors": "颜色快捷方式",
+        "media_view": "首先显示的画面",
+        "printer_art": "打印机示意图",
+        "show_controls": "显示打印按钮",
+        "show_move_buttons": "显示轴控制",
+        "sections": "附加部分",
+        "no_camera": "从不启动摄像头",
+        "monitored_stats": "选择要显示的行并排序",
+        "add_colour": "添加颜色",
+        "remove": "移除",
+        "move_up": "上移",
+        "move_down": "下移"
+      },
+      "helpers": {
+        "light_entity_id": "任意一个您想从卡片标题栏开关的灯。",
+        "power_entity_id": "为打印机供电的智能插座或其他开关。如果没有，请留空。",
+        "camera_entity_id": "留空则由卡片选择打印机的摄像头。"
+      },
+      "options": {
+        "printer_art": {
+          "auto": "匹配我的打印机",
+          "kobra_s1": "封闭式",
+          "kobra_s1_combo": "封闭式，带 ACE",
+          "kobra_3": "开放式框架",
+          "resin": "树脂",
+          "fdm": "简单"
+        },
+        "media_view": {
+          "auto": "自动",
+          "camera": "摄像头",
+          "preview": "打印预览",
+          "printer": "打印机示意图",
+          "printer_model": "示意图与模型",
+          "none": "无"
+        },
+        "sections": {
+          "filament": "耗材",
+          "insights": "用量与成本"
+        },
+        "scale_factor": {
+          "1": "与详情同宽",
+          "0.75": "稍窄",
+          "0.5": "详情宽度的一半"
+        }
+      }
+    }
+  },
+  "panels": {
+    "initial": {
+      "printer_select": "您要打开哪台打印机？",
+      "no_printers": "未找到此集成的打印机。"
+    },
+    "main": {
+      "title": "概览",
+      "cards": {
+        "main": {
+          "description": "打印机详情",
+          "fields": {
+            "printer_name": "名称",
+            "printer_id": "打印机 ID",
+            "printer_mac": "MAC 地址",
+            "printer_model": "型号",
+            "printer_fw_version": "固件",
+            "printer_fw_update_available": "固件更新",
+            "printer_online": "连接",
+            "printer_available": "状态",
+            "curr_nozzle_temp": "喷嘴",
+            "curr_hotbed_temp": "热床",
+            "target_nozzle_temp": "喷嘴目标",
+            "target_hotbed_temp": "热床目标",
+            "job_state": "打印任务",
+            "job_progress": "进度",
+            "ace_fw_version": "ACE 固件",
+            "ace_fw_update_available": "ACE 更新",
+            "drying_active": "烘干",
+            "drying_progress": "烘干剩余"
+          }
+        }
+      },
+      "groups": {
+        "machine": "设备",
+        "ace": "ACE",
+        "diagnostics": "诊断"
+      },
+      "presets": {
+        "title": "卡片示例",
+        "lede": "将其中一个复制到仪表盘卡片的代码编辑器中。",
+        "full": "全部",
+        "model": "带模型",
+        "compact": "小巧",
+        "vertical": "竖版",
+        "copy": "复制",
+        "copied": "已复制"
+      }
+    },
+    "files_local": {
+      "title": "打印机存储",
+      "cards": {}
+    },
+    "files_udisk": {
+      "title": "U 盘",
+      "cards": {}
+    },
+    "files_cloud": {
+      "title": "云端文件",
+      "cards": {}
+    },
+    "print_no_cloud_save": {
+      "title": "打印文件",
+      "cards": {}
+    },
+    "print_save_in_cloud": {
+      "title": "打印并保存到云端",
+      "cards": {}
+    },
+    "debug": {
+      "title": "调试",
+      "cards": {}
+    },
+    "files": {
+      "empty": "没有列出文件。刷新以向打印机查询。",
+      "confirm_delete": "要删除 {name} 吗？此操作无法撤销。"
+    },
+    "print": {
+      "file": "切片文件",
+      "slots": "ACE 槽位，文件中每种颜色一个（例如 1, 2）",
+      "slots_invalid": "槽位必须是以逗号分隔的整数，全角或半角逗号均可。",
+      "no_file": "请先选择文件。",
+      "uploading": "正在上传…",
+      "started": "已发送到打印机。"
+    }
+  }
+}

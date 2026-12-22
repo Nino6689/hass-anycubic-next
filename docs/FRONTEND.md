@@ -865,7 +865,9 @@ state translations)**; the panel's "page not found" message.
 
 ### 5.1 Languages
 
-Six, all complete (every language has all 137 keys):
+Six, all complete. In 3.0 every language has all of `en.json`'s keys (233 strings at
+3.0.0b13), each with its English string's placeholders; vitest
+(`frontend/tests/languages.test.ts`) fails while a language lacks a key `en.json` has (D46).
 
 | Code (as Home Assistant reports it) | Language |
 |---|---|
@@ -876,8 +878,9 @@ Six, all complete (every language has all 137 keys):
 | `nl` | Dutch |
 | `zh-Hans` | Chinese (Simplified) |
 
-The text itself is not reproduced here. **(to verify: whether 3.0 re-translates from scratch or
-Nino arranges reuse of the 2.x translations)**
+The text itself is not reproduced here. 3.0 translates from scratch: the five files are written
+from 3.0's own `en.json`, with the words of the integration's own translations (Beta 12, D45) and
+Home Assistant's terms (D46), never from 2.x.
 
 ### 5.2 Lookup behaviour
 

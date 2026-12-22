@@ -9,7 +9,7 @@ import type { AceSlot } from "../lib/ace";
 import { hexToRgb, normaliseColour, rgbToHex, spoolRgb } from "../lib/colour";
 import type { Printer } from "../lib/entities";
 import { isPaused, isPrinting } from "../lib/state";
-import { localize } from "../localize";
+import { confirmMessage, localize, type ConfirmVerb } from "../localize";
 import "../ui/dialog";
 import { sharedStyles } from "../ui/styles";
 
@@ -130,7 +130,7 @@ export class AnycubicConfirm extends LitElement {
 }
 
 type Field = "speed" | "nozzle" | "bed" | "fan";
-type Verb = "pause" | "resume" | "cancel";
+type Verb = ConfirmVerb;
 
 export class AnycubicPrintSettings extends CardDialog {
   static override properties = {
@@ -208,8 +208,7 @@ export class AnycubicPrintSettings extends CardDialog {
   }
 
   private renderConfirm(verb: Verb) {
-    const action = this.t(`common.actions.${verb}`);
-    return html`<p>${this.t("card.print_settings.confirm_message", { action })}</p>
+    return html`<p>${confirmMessage(this.hass?.language, verb)}</p>
       <div class="buttons">
         <button
           class="btn danger"

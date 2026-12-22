@@ -1,1 +1,327 @@
-{}
+{
+  "title": "Anycubic-Drucker",
+  "common": {
+    "actions": {
+      "cancel": "abbrechen",
+      "pause": "pausieren",
+      "print": "Drucken",
+      "resume": "fortsetzen",
+      "yes": "Ja",
+      "no": "Nein",
+      "save": "Speichern",
+      "close": "Schließen",
+      "delete": "Löschen",
+      "refresh": "Aktualisieren"
+    },
+    "messages": {
+      "refresh_unavailable": "Diese Liste kann über die aktuelle Verbindung nicht abgerufen werden, daher ist das Aktualisieren ausgeschaltet.",
+      "no_printer": "Kein Drucker ausgewählt",
+      "page_not_found": "Unter dieser Adresse gibt es nichts.",
+      "unknown": "Unbekannt"
+    },
+    "states": {
+      "printing": "Wird gedruckt",
+      "paused": "Pausiert",
+      "finished": "Fertig",
+      "failed": "Fehlgeschlagen",
+      "cancelled": "Abgebrochen",
+      "downloading": "Wird heruntergeladen",
+      "checking": "Wird geprüft",
+      "preheating": "Wird vorgeheizt",
+      "slicing": "Wird geslict",
+      "levelling": "Wird nivelliert",
+      "idle": "Leerlauf",
+      "unknown": "Unbekannt",
+      "offline": "Offline",
+      "moving": "In Bewegung",
+      "busy": "Beschäftigt",
+      "available": "Bereit",
+      "operational": "Bereit",
+      "free": "Bereit"
+    },
+    "values": {
+      "online": "Online",
+      "offline": "Offline",
+      "drying": "Trocknet",
+      "not_drying": "Trocknet nicht",
+      "available": "Verfügbar",
+      "busy": "Beschäftigt",
+      "update_available": "Update verfügbar",
+      "up_to_date": "Aktuell",
+      "minutes": "min",
+      "layers": "Schichten"
+    }
+  },
+  "card": {
+    "fallback_name": "3D-Drucker",
+    "buttons": {
+      "print_settings": "Druckeinstellungen",
+      "dry": "Trocknen",
+      "runout_refill": "Automatisches Nachladen",
+      "toggle_body": "Details ein- oder ausblenden",
+      "light": "Druckerbeleuchtung",
+      "power": "Stromversorgung des Druckers"
+    },
+    "controls": {
+      "pause": "Pausieren",
+      "resume": "Fortsetzen",
+      "cancel": "Abbrechen",
+      "confirm_cancel": "Diesen Druck abbrechen? Er kann danach nicht fortgesetzt werden."
+    },
+    "progress": {
+      "layer": "Schicht {current} von {total}"
+    },
+    "media_view": {
+      "tabs": {
+        "camera": "Kamera",
+        "preview": "Druckvorschau",
+        "printer": "Drucker",
+        "printer_model": "Drucker mit Modell"
+      },
+      "live": "LIVE",
+      "preview_alt": "Vorschaubild des aktuellen Drucks",
+      "camera_unavailable": "Die Kamera ist gerade nicht verfügbar.",
+      "player_unavailable": "Der Videoplayer konnte nicht geladen werden.",
+      "starting": "Video wird gestartet…"
+    },
+    "move": {
+      "title": "Achsen bewegen",
+      "step": "Schrittweite",
+      "home_all": "Alle Achsen referenzieren",
+      "home_xy": "X/Y referenzieren",
+      "home_z": "Z referenzieren",
+      "motors_off": "Motoren freigeben",
+      "x_plus": "X+",
+      "x_minus": "X−",
+      "y_plus": "Y+",
+      "y_minus": "Y−",
+      "z_plus": "Z hoch",
+      "z_minus": "Z runter",
+      "moving": "Bewegt sich…",
+      "failed": "Der Drucker hat diese Bewegung abgelehnt. Referenziere zuerst die Z-Achse allein und versuche es dann erneut."
+    },
+    "sections": {
+      "filament": "Filament",
+      "insights": "Verbrauch und Kosten"
+    },
+    "insights": {
+      "job_cost": "Dieser Druck",
+      "last_job_cost": "Letzter Druck",
+      "filament_cost_total": "Für Filament ausgegeben",
+      "job_filament_required": "Bedarf des Drucks",
+      "job_filament_shortfall": "Fehlt",
+      "nozzle_wear_percent": "Düsenverschleiß",
+      "spool_inventory_remaining": "Rest auf Spulen",
+      "insufficient": "Die geladenen Spulen reichen für diesen Druck vielleicht nicht aus.",
+      "empty": "Werte erscheinen hier, sobald ein Druck fertig ist und Spulengewichte eingetragen sind."
+    },
+    "monitored_stats": {
+      "ETA": "Fertig um",
+      "Elapsed": "Verstrichene Zeit",
+      "Remaining": "Restzeit",
+      "Status": "Status",
+      "Online": "Verbindung",
+      "Availability": "Drucker",
+      "Project": "Datei",
+      "Layer": "Schicht",
+      "Hotend": "Düse",
+      "Bed": "Heizbett",
+      "T Hotend": "Düse (Soll)",
+      "T Bed": "Heizbett (Soll)",
+      "Dry Status": "Trocknung",
+      "Dry Time": "Restliche Trocknungszeit",
+      "Speed Mode": "Geschwindigkeit",
+      "Fan Speed": "Bauteillüfter",
+      "On Time": "Belichtungszeit",
+      "Off Time": "Belichtungspause",
+      "Bottom Time": "Bodenbelichtungszeit",
+      "Model Height": "Modellhöhe",
+      "Bottom Layers": "Bodenschichten",
+      "Z Up Height": "Hubhöhe",
+      "Z Up Speed": "Hubgeschwindigkeit",
+      "Z Down Speed": "Absenkgeschwindigkeit"
+    },
+    "print_settings": {
+      "heading": "Druckeinstellungen",
+      "confirm_heading": "Bist du sicher?",
+      "confirm_message": "Möchtest du den Druck {action}?",
+      "label_speed_mode": "Geschwindigkeit",
+      "label_nozzle_temp": "Düsen-Soll-Temperatur (°C)",
+      "label_hotbed_temp": "Heizbett-Soll-Temperatur (°C)",
+      "label_fan_speed": "Bauteillüfter (%)",
+      "label_aux_fan_speed": "Zusatzlüfter (%)",
+      "label_box_fan_speed": "Bauraumlüfter",
+      "print_pause": "Pausieren",
+      "print_resume": "Fortsetzen",
+      "print_cancel": "Druck abbrechen",
+      "save_speed_mode": "Geschwindigkeit übernehmen",
+      "save_target_nozzle": "Düse übernehmen",
+      "save_target_hotbed": "Heizbett übernehmen",
+      "save_fan_speed": "Lüfter übernehmen",
+      "save_aux_fan_speed": "Zusatzlüfter übernehmen",
+      "save_box_fan_speed": "Bauraumlüfter übernehmen"
+    },
+    "drying_settings": {
+      "heading": "Filamenttrocknung",
+      "button_preset": "Voreinstellung {number}",
+      "button_stop_drying": "Trocknung stoppen",
+      "button_minutes": "min"
+    },
+    "spool_settings": {
+      "heading": "Slot {slot}",
+      "label_select_material": "Material",
+      "label_select_colour": "Farbe",
+      "label_preset_colours": "Gespeicherte Farben",
+      "placeholder_material": "Auswählen…"
+    },
+    "configure": {
+      "tabs": {
+        "main": "Allgemein",
+        "stats": "Zeilen",
+        "colours": "Farben"
+      },
+      "labels": {
+        "printer_id": "Drucker",
+        "vertical": "Bild über den Details anordnen",
+        "round": "Zahlen runden",
+        "use_24hr": "24-Stunden-Uhr",
+        "show_settings_button": "Druckeinstellungen immer anbieten",
+        "always_show": "Details im Leerlauf geöffnet lassen",
+        "temperature_unit": "Temperatureinheit",
+        "light_entity_id": "Licht",
+        "power_entity_id": "Netzschalter",
+        "camera_entity_id": "Kamera",
+        "scale_factor": "Bildbreite",
+        "slot_colors": "Farbschnellwahl",
+        "media_view": "Zuerst gezeigtes Bild",
+        "printer_art": "Druckerzeichnung",
+        "show_controls": "Druckknöpfe anzeigen",
+        "show_move_buttons": "Achsensteuerung anzeigen",
+        "sections": "Zusätzliche Abschnitte",
+        "no_camera": "Nie eine Kamera starten",
+        "monitored_stats": "Wähle die anzuzeigenden Zeilen und ordne sie",
+        "add_colour": "Farbe hinzufügen",
+        "remove": "Entfernen",
+        "move_up": "Nach oben",
+        "move_down": "Nach unten"
+      },
+      "helpers": {
+        "light_entity_id": "Ein beliebiges Licht, das du über die Kopfzeile der Karte schalten möchtest.",
+        "power_entity_id": "Eine smarte Steckdose oder ein anderer Schalter, der den Drucker mit Strom versorgt. Leer lassen, wenn du keinen hast.",
+        "camera_entity_id": "Leer lassen, damit die Karte die Kamera des Druckers wählt."
+      },
+      "options": {
+        "printer_art": {
+          "auto": "Passend zu meinem Drucker",
+          "kobra_s1": "Geschlossen",
+          "kobra_s1_combo": "Geschlossen mit ACE",
+          "kobra_3": "Offener Rahmen",
+          "resin": "Harz",
+          "fdm": "Einfach"
+        },
+        "media_view": {
+          "auto": "Automatisch",
+          "camera": "Kamera",
+          "preview": "Druckvorschau",
+          "printer": "Druckerzeichnung",
+          "printer_model": "Zeichnung mit Modell",
+          "none": "Nichts"
+        },
+        "sections": {
+          "filament": "Filament",
+          "insights": "Verbrauch und Kosten"
+        },
+        "scale_factor": {
+          "1": "So breit wie die Details",
+          "0.75": "Etwas schmaler",
+          "0.5": "Halb so breit wie die Details"
+        }
+      }
+    }
+  },
+  "panels": {
+    "initial": {
+      "printer_select": "Welchen Drucker möchtest du öffnen?",
+      "no_printers": "Es wurden keine Drucker dieser Integration gefunden."
+    },
+    "main": {
+      "title": "Übersicht",
+      "cards": {
+        "main": {
+          "description": "Druckerdetails",
+          "fields": {
+            "printer_name": "Name",
+            "printer_id": "Drucker-ID",
+            "printer_mac": "MAC-Adresse",
+            "printer_model": "Modell",
+            "printer_fw_version": "Firmware",
+            "printer_fw_update_available": "Firmware-Update",
+            "printer_online": "Verbindung",
+            "printer_available": "Status",
+            "curr_nozzle_temp": "Düse",
+            "curr_hotbed_temp": "Heizbett",
+            "target_nozzle_temp": "Düse (Soll)",
+            "target_hotbed_temp": "Heizbett (Soll)",
+            "job_state": "Druckauftrag",
+            "job_progress": "Fortschritt",
+            "ace_fw_version": "ACE-Firmware",
+            "ace_fw_update_available": "ACE-Update",
+            "drying_active": "Trocknung",
+            "drying_progress": "Restliche Trocknungszeit"
+          }
+        }
+      },
+      "groups": {
+        "machine": "Gerät",
+        "ace": "ACE",
+        "diagnostics": "Diagnose"
+      },
+      "presets": {
+        "title": "Kartenideen",
+        "lede": "Kopiere eine davon in den Code-Editor einer Dashboard-Karte.",
+        "full": "Alles",
+        "model": "Mit Modell",
+        "compact": "Klein",
+        "vertical": "Hoch",
+        "copy": "Kopieren",
+        "copied": "Kopiert"
+      }
+    },
+    "files_local": {
+      "title": "Druckerspeicher",
+      "cards": {}
+    },
+    "files_udisk": {
+      "title": "USB-Stick",
+      "cards": {}
+    },
+    "files_cloud": {
+      "title": "Cloud-Dateien",
+      "cards": {}
+    },
+    "print_no_cloud_save": {
+      "title": "Datei drucken",
+      "cards": {}
+    },
+    "print_save_in_cloud": {
+      "title": "Drucken und in der Cloud behalten",
+      "cards": {}
+    },
+    "debug": {
+      "title": "Debug",
+      "cards": {}
+    },
+    "files": {
+      "empty": "Keine Dateien aufgelistet. Aktualisiere, um den Drucker zu fragen.",
+      "confirm_delete": "{name} löschen? Das kann nicht rückgängig gemacht werden."
+    },
+    "print": {
+      "file": "Geslicte Datei",
+      "slots": "ACE-Slots, einer pro Farbe der Datei (zum Beispiel 1, 2)",
+      "slots_invalid": "Slots müssen ganze Zahlen sein, durch Kommas getrennt.",
+      "no_file": "Wähle zuerst eine Datei.",
+      "uploading": "Wird hochgeladen…",
+      "started": "An den Drucker gesendet."
+    }
+  }
+}

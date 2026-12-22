@@ -214,7 +214,7 @@
         "printer_art": {
           "auto": "Match my printer",
           "kobra_s1": "Enclosed",
-          "kobra_s1_combo": "Enclosed with colour box",
+          "kobra_s1_combo": "Enclosed with ACE",
           "kobra_3": "Open frame",
           "resin": "Resin",
           "fdm": "Simple"
@@ -264,8 +264,8 @@
             "target_hotbed_temp": "Bed target",
             "job_state": "Job",
             "job_progress": "Progress",
-            "ace_fw_version": "Colour box firmware",
-            "ace_fw_update_available": "Colour box update",
+            "ace_fw_version": "ACE firmware",
+            "ace_fw_update_available": "ACE update",
             "drying_active": "Dryer",
             "drying_progress": "Drying left"
           }
@@ -273,7 +273,7 @@
       },
       "groups": {
         "machine": "Machine",
-        "ace": "Colour box",
+        "ace": "ACE",
         "diagnostics": "Diagnostics"
       },
       "presets": {
@@ -317,7 +317,7 @@
     },
     "print": {
       "file": "Sliced file",
-      "slots": "Colour box slots, one per colour in the file (for example 1, 2)",
+      "slots": "ACE slots, one per colour in the file (for example 1, 2)",
       "slots_invalid": "Slots must be whole numbers separated by commas.",
       "no_file": "Choose a file first.",
       "uploading": "Uploading…",
