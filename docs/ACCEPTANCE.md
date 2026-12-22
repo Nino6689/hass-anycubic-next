@@ -1720,6 +1720,12 @@ changed TypeScript with the 2.x card's source. Eight mutations of the frontend. 
     `beforeEach`/`afterEach`, fake timers and `setSystemTime`, `test.include`, `environment: "node"`, `define`), and
     @rollup/plugin-terser 1.0 only raised serialize-javascript to 7 and Node to 20, with the same options. Nothing in
     `frontend/src/` or `languages/` changed.
+    **Then, with the answers to M1-Q1–Q3 (hass-anycubic-next@2c7a629)** — `package.json` and the lockfile's root say
+    `"engines": { "node": "^22.13.0 || ^24.0.0 || >=26.0.0" }` (M1-Q1, the range vitest 5.1.2 and `eslint-visitor-keys` 5.0.1
+    need together), list `"vite": "^8.4.4"` (M1-Q2, the version already installed; the lockfile drops the `peer` flag from
+    vite and its dependencies and changes no version) and raise `typescript-eslint` to `^8.76.0` (M1-Q3, the version the
+    lockfile already had). `npm ci`, `npm audit` (0), lint, type-check, 124 tests, the build and the Python package check
+    (3) pass again, both bundles byte for byte as before and all 1 398 strings in the card bundle.
   - The built card and panel are unchanged in behaviour: lint, type-check, every unit test and the build pass, and the
     bundles' runtime dependencies stay `lit` and `@mdi/js` at their present versions unless a fix needs otherwise.
     **Holds (hass-anycubic-next@8ec21b4)** — `npm ci`, `npm audit` (0), `npm run lint`, `npm run typecheck`, `npm test` and

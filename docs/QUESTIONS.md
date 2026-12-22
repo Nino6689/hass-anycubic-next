@@ -625,6 +625,8 @@ narrowest ranges: vitest 5.1.2 `^22.12.0 || ^24.0.0 || >=26.0.0` (no 23 or
 `^22.13.0 || ^24.0.0 || >=26.0.0`, as the automated review on PR #29
 suggests.
 
+**Answered (PR #29): set `engines.node` to the true range, `^22.13.0 || ^24.0.0 || >=26.0.0`, and the lockfile's root `engines` to match.** Done in hass-anycubic-next@2c7a629. Closed.
+
 **M1-Q2. M1: vite is not listed.** vitest 5 no longer depends on vite; vite
 is its required peer, and npm installs it (8.4.4, in the lockfile) without
 an entry in `devDependencies`. Nothing in this repository imports vite
@@ -634,6 +636,8 @@ name `vite` (for example `^8.4.4`), so that the version is chosen here
 rather than by npm's peer resolution (Yarn and pnpm without auto-installed
 peers would otherwise not install it)?
 
+**Answered (PR #29): list `vite` in `devDependencies` at the version now installed, with a caret range.** Done in hass-anycubic-next@2c7a629: `"vite": "^8.4.4"`; the lockfile keeps 8.4.4 and drops the `peer` flag from vite and its dependencies. Closed.
+
 **M1-Q3. M1: ranges whose floor is still a vulnerable version.**
 `npm audit fix` moved `typescript-eslint` in the lockfile from 8.70.1 to
 8.76.0 but left `package.json`'s `^8.70.1`; the lockfile is what `npm ci`
@@ -641,3 +645,5 @@ and Dependabot read, so the audit is clean. **Interim choice:** the range is
 unchanged, as `npm audit fix` leaves it. Should the ranges' floors be raised
 to the fixed versions (`typescript-eslint` `^8.76.0`), so that an install
 without the lockfile can't pick a vulnerable one?
+
+**Answered (PR #29): raise `typescript-eslint`'s range to `^8.76.0`.** Done in hass-anycubic-next@2c7a629; the lockfile already had 8.76.0. Closed.
