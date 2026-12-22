@@ -435,6 +435,11 @@ ignores pointer input.
 
 **Value formatting.**
 - Unknown value: an em dash.
+- Numbers (Beta 14, D47): every number shown follows the user's **number format** in their Home Assistant profile
+  (`hass.locale.number_format`; "language", the default, follows the display language, so German shows `25,00°C`), for
+  decimal and thousands separators alike, as Home Assistant's own cards do. Decimals and rounding are as below. Values typed
+  into fields, values sent to Home Assistant and the YAML examples are plain numbers. Clock times follow the clock setting,
+  not the number format.
 - Temperature: converted from the entity's unit (°C/°F; unknown unit = °C) to `temperatureUnit`;
   whole degrees when `round`, else two decimals; suffix `°C`/`°F`.
 - Duration: the two most significant units from days/hours/minutes/seconds, e.g. `1d 5h`,
@@ -444,7 +449,7 @@ ignores pointer input.
 - Time entities: accept `N days, HH:MM:SS`, `HH:MM:SS`, or a plain number meaning **minutes**.
 - ETA: the local clock time "now + remaining" — `HH:mm` or `h:mm am/pm`, with seconds when not
   rounding — formatted in the browser's local time zone.
-- Money: Intl currency format in Home Assistant's language and configured currency; with no
+- Money: Intl currency format in the number format's locale and Home Assistant's configured currency; with no
   currency, two decimals; with a currency Intl rejects, two decimals plus the code.
 
 ### 4.2 Card layout
