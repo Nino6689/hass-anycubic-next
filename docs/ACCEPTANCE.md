@@ -1736,7 +1736,10 @@ changed TypeScript with the 2.x card's source. Eight mutations of the frontend. 
 - Tests: the existing suite, unchanged in what it checks; any test touched for the new vitest says why in its commit.
 
   **No test touched (hass-anycubic-next@8ec21b4).** vitest 124 passed on 3.2.7 and on 5.1.2. Run locally on Node 26.15 and npm
-  12.2; CI runs Node 22, which vitest 5 needs at 22.12 or later (QUESTIONS M1-Q1).
+  12.2; CI runs Node 22, which vitest 5 needs at 22.12 or later (QUESTIONS M1-Q1). CI on PR #29 at `6469bcb`: Frontend
+  `build` on Node 22.24 (`npm ci` with 0 vulnerabilities, lint, type-check, 124 unit tests, bundles, the Python package
+  check), Ruff, Mypy (strict), Pytest on 3.13 and 3.14, Hassfest, Hassfest's translation schema over every language and HACS
+  all pass.
 
 ## Beta 14 — numbers in the user's number format (D47)
 
