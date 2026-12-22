@@ -569,6 +569,54 @@ def test_d48_two_boxes_minus_1_and_0_map_by_place() -> None:
     assert printer.ace_box(1).loaded_slot_raw == 3
 
 
+async def test_d48_two_boxes_minus_1_and_0_feed_their_entities(
+    hass: HomeAssistant, cloud: FakeCloud
+) -> None:
+    """Through Home Assistant: the box listed first (id -1) feeds the
+    ``ace_…`` entities, the second (id 0) the ``secondary_…`` ones, and a
+    report naming either id updates that box's entities."""
+    cloud.printers[PID]["multi_color_box_version"] = [
+        {"box_name": "ACE 2 Pro", "firmware_version": "1.1", "box_id": -1},
+        {"box_name": "ACE 2 Pro", "firmware_version": "2.2", "box_id": 0},
+    ]
+    cloud.printers[PID]["multi_color_box"] = [
+        cp.ace_box(-1, temp=30, model_id=40002),
+        cp.ace_box(0, temp=35, model_id=40002, loaded_slot=-1),
+    ]
+    entry = await _cloud(hass)
+    first = _entity(hass, entry, "ace_spools")
+    second = _entity(hass, entry, "secondary_ace_spools")
+    assert _attrs(hass, first)["box_info"]["box_id"] == -1
+    assert _attrs(hass, second)["box_info"]["box_id"] == 0
+    assert _state(hass, _entity(hass, entry, "ace_loaded_slot")) == "2"
+    assert _state(hass, _entity(hass, entry, "secondary_ace_loaded_slot")) == (
+        STATE_UNAVAILABLE
+    )
+    first_temp = _entity(hass, entry, "ace_current_temperature")
+    second_temp = _entity(hass, entry, "secondary_ace_current_temperature")
+    assert (_state(hass, first_temp), _state(hass, second_temp)) == ("30.0", "35.0")
+    for box_id, temp in ((0, 44), (-1, 22)):
+        cloud.feed(
+            cp.mqtt(
+                "multiColorBox", "autoUpdateInfo", "done", {"id": box_id, "temp": temp}
+            )
+        )
+        await _settle(hass)
+    assert (_state(hass, first_temp), _state(hass, second_temp)) == ("22.0", "44.0")
+    assert (
+        _attrs(hass, _entity(hass, entry, "multi_color_box_fw_version"))[
+            "installed_version"
+        ]
+        == "1.1"
+    )
+    assert (
+        _attrs(hass, _entity(hass, entry, "secondary_multi_color_box_fw_version"))[
+            "installed_version"
+        ]
+        == "2.2"
+    )
+
+
 def test_d48_the_printer_list_row_matches_by_id_in_any_order() -> None:
     """A row listing the boxes the other way round updates each by its id
     and moves none (D37 with ids -1 and 0)."""
