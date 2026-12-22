@@ -12,7 +12,8 @@ import zhHans from "./languages/zh-Hans.json";
 
 type Tree = { [key: string]: string | Tree };
 
-// Only English is written so far; the others fall back to it key by key.
+// All six are complete (FRONTEND.md §5.1); a key missing from one still falls
+// back to English, key by key.
 export const LANGUAGES: Record<string, Tree> = {
   en: en as Tree,
   de: de as Tree,
@@ -61,6 +62,19 @@ export function tryLocalize(
 /** Look a key up; a missing key shows the key itself so it is noticed. */
 export function localize(language: string | undefined, key: string, vars?: Record<string, string | number>): string {
   return tryLocalize(language, key, vars) ?? key;
+}
+
+/** The print-settings confirmation verbs, filled into its `{action}`. */
+export type ConfirmVerb = "pause" | "resume" | "cancel";
+
+/**
+ * "Do you want to {action} the print?" with the verb filled in. Each
+ * language's `common.actions.<verb>` holds the form its sentence takes there
+ * (D46); the three are used for nothing else.
+ */
+export function confirmMessage(language: string | undefined, verb: ConfirmVerb): string {
+  const action = localize(language, `common.actions.${verb}`);
+  return localize(language, "card.print_settings.confirm_message", { action });
 }
 
 export type Localizer = (key: string, vars?: Record<string, string | number>) => string;

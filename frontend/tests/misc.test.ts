@@ -108,8 +108,8 @@ describe("yaml", () => {
 
 describe("localisation", () => {
   it("falls back from region to base to English, per key", () => {
-    expect(localize("de-CH", "common.actions.yes")).toBe("Yes");
-    expect(localize("fr", "card.monitored_stats.T Bed")).toBe("Bed target");
+    expect(localize("de-CH", "common.actions.yes")).toBe("Ja");
+    expect(localize("fr", "card.monitored_stats.T Bed")).toBe("Plateau (cible)");
     expect(localize("en", "card.print_settings.confirm_message", { action: "pause" })).toBe("Do you want to pause the print?");
     expect(tryLocalize("en", "no.such.key")).toBeUndefined();
     expect(localize("en", "no.such.key")).toBe("no.such.key");

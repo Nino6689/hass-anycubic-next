@@ -1,1 +1,327 @@
-{}
+{
+  "title": "Anycubic-printers",
+  "common": {
+    "actions": {
+      "cancel": "annuleren",
+      "pause": "pauzeren",
+      "print": "Printen",
+      "resume": "hervatten",
+      "yes": "Ja",
+      "no": "Nee",
+      "save": "Opslaan",
+      "close": "Sluiten",
+      "delete": "Verwijderen",
+      "refresh": "Vernieuwen"
+    },
+    "messages": {
+      "refresh_unavailable": "Deze lijst kan niet worden opgehaald via de huidige verbinding, dus vernieuwen staat uit.",
+      "no_printer": "Geen printer geselecteerd",
+      "page_not_found": "Er staat niets op dit adres.",
+      "unknown": "Onbekend"
+    },
+    "states": {
+      "printing": "Printen",
+      "paused": "Gepauzeerd",
+      "finished": "Voltooid",
+      "failed": "Mislukt",
+      "cancelled": "Geannuleerd",
+      "downloading": "Downloaden",
+      "checking": "Controleren",
+      "preheating": "Voorverwarmen",
+      "slicing": "Slicen",
+      "levelling": "Nivelleren",
+      "idle": "Inactief",
+      "unknown": "Onbekend",
+      "offline": "Offline",
+      "moving": "In beweging",
+      "busy": "Bezig",
+      "available": "Gereed",
+      "operational": "Gereed",
+      "free": "Gereed"
+    },
+    "values": {
+      "online": "Online",
+      "offline": "Offline",
+      "drying": "Droogt",
+      "not_drying": "Droogt niet",
+      "available": "Beschikbaar",
+      "busy": "Bezig",
+      "update_available": "Update beschikbaar",
+      "up_to_date": "Up-to-date",
+      "minutes": "min",
+      "layers": "lagen"
+    }
+  },
+  "card": {
+    "fallback_name": "3D-printer",
+    "buttons": {
+      "print_settings": "Printinstellingen",
+      "dry": "Drogen",
+      "runout_refill": "Automatisch bijvullen",
+      "toggle_body": "Details tonen of verbergen",
+      "light": "Printerverlichting",
+      "power": "Printervoeding"
+    },
+    "controls": {
+      "pause": "Pauzeren",
+      "resume": "Hervatten",
+      "cancel": "Annuleren",
+      "confirm_cancel": "Deze print stoppen? Daarna kan hij niet worden hervat."
+    },
+    "progress": {
+      "layer": "Laag {current} van {total}"
+    },
+    "media_view": {
+      "tabs": {
+        "camera": "Camera",
+        "preview": "Printvoorbeeld",
+        "printer": "Printer",
+        "printer_model": "Printer met model"
+      },
+      "live": "LIVE",
+      "preview_alt": "Voorbeeld van de huidige print",
+      "camera_unavailable": "De camera is op dit moment niet beschikbaar.",
+      "player_unavailable": "De videospeler kon niet worden geladen.",
+      "starting": "Video starten…"
+    },
+    "move": {
+      "title": "Assen bewegen",
+      "step": "Stap",
+      "home_all": "Alle assen homen",
+      "home_xy": "X/Y homen",
+      "home_z": "Z homen",
+      "motors_off": "Motoren vrijgeven",
+      "x_plus": "X+",
+      "x_minus": "X−",
+      "y_plus": "Y+",
+      "y_minus": "Y−",
+      "z_plus": "Z omhoog",
+      "z_minus": "Z omlaag",
+      "moving": "Bezig met bewegen…",
+      "failed": "De printer heeft die beweging geweigerd. Home eerst alleen de Z-as en probeer het daarna opnieuw."
+    },
+    "sections": {
+      "filament": "Filament",
+      "insights": "Verbruik en kosten"
+    },
+    "insights": {
+      "job_cost": "Deze print",
+      "last_job_cost": "Vorige print",
+      "filament_cost_total": "Uitgegeven aan filament",
+      "job_filament_required": "Nodig voor de print",
+      "job_filament_shortfall": "Tekort",
+      "nozzle_wear_percent": "Nozzleslijtage",
+      "spool_inventory_remaining": "Over op spoelen",
+      "insufficient": "De geladen spoelen hebben misschien niet genoeg filament voor deze print.",
+      "empty": "Hier verschijnen cijfers zodra een print klaar is en de spoelgewichten zijn ingevuld."
+    },
+    "monitored_stats": {
+      "ETA": "Klaar om",
+      "Elapsed": "Verstreken tijd",
+      "Remaining": "Resterende tijd",
+      "Status": "Status",
+      "Online": "Verbinding",
+      "Availability": "Printer",
+      "Project": "Bestand",
+      "Layer": "Laag",
+      "Hotend": "Nozzle",
+      "Bed": "Printbed",
+      "T Hotend": "Nozzle (doel)",
+      "T Bed": "Printbed (doel)",
+      "Dry Status": "Drogen",
+      "Dry Time": "Resterende droogtijd",
+      "Speed Mode": "Snelheid",
+      "Fan Speed": "Koelventilator",
+      "On Time": "Belichtingstijd",
+      "Off Time": "Pauzetijd",
+      "Bottom Time": "Belichtingstijd bodemlagen",
+      "Model Height": "Modelhoogte",
+      "Bottom Layers": "Bodemlagen",
+      "Z Up Height": "Hefhoogte",
+      "Z Up Speed": "Hefsnelheid",
+      "Z Down Speed": "Daalsnelheid"
+    },
+    "print_settings": {
+      "heading": "Printinstellingen",
+      "confirm_heading": "Weet je het zeker?",
+      "confirm_message": "Wil je de printtaak {action}?",
+      "label_speed_mode": "Snelheid",
+      "label_nozzle_temp": "Doeltemperatuur nozzle (°C)",
+      "label_hotbed_temp": "Doeltemperatuur printbed (°C)",
+      "label_fan_speed": "Koelventilator (%)",
+      "label_aux_fan_speed": "Hulpventilator (%)",
+      "label_box_fan_speed": "Behuizingsventilator",
+      "print_pause": "Pauzeren",
+      "print_resume": "Hervatten",
+      "print_cancel": "Print annuleren",
+      "save_speed_mode": "Snelheid toepassen",
+      "save_target_nozzle": "Nozzle toepassen",
+      "save_target_hotbed": "Printbed toepassen",
+      "save_fan_speed": "Ventilator toepassen",
+      "save_aux_fan_speed": "Hulpventilator toepassen",
+      "save_box_fan_speed": "Behuizingsventilator toepassen"
+    },
+    "drying_settings": {
+      "heading": "Filament drogen",
+      "button_preset": "Voorinstelling {number}",
+      "button_stop_drying": "Drogen stoppen",
+      "button_minutes": "min"
+    },
+    "spool_settings": {
+      "heading": "Slot {slot}",
+      "label_select_material": "Materiaal",
+      "label_select_colour": "Kleur",
+      "label_preset_colours": "Opgeslagen kleuren",
+      "placeholder_material": "Kies…"
+    },
+    "configure": {
+      "tabs": {
+        "main": "Algemeen",
+        "stats": "Rijen",
+        "colours": "Kleuren"
+      },
+      "labels": {
+        "printer_id": "Printer",
+        "vertical": "Afbeelding boven de details plaatsen",
+        "round": "Getallen afronden",
+        "use_24hr": "24-uursklok",
+        "show_settings_button": "Printinstellingen altijd aanbieden",
+        "always_show": "Details open houden als de printer niets doet",
+        "temperature_unit": "Temperatuureenheid",
+        "light_entity_id": "Lamp",
+        "power_entity_id": "Aan/uit-schakelaar",
+        "camera_entity_id": "Camera",
+        "scale_factor": "Afbeeldingsbreedte",
+        "slot_colors": "Kleursnelkeuze",
+        "media_view": "Eerst getoonde afbeelding",
+        "printer_art": "Printertekening",
+        "show_controls": "Printknoppen tonen",
+        "show_move_buttons": "Asbediening tonen",
+        "sections": "Extra secties",
+        "no_camera": "Nooit een camera starten",
+        "monitored_stats": "Kies de rijen die je wilt tonen en zet ze op volgorde",
+        "add_colour": "Kleur toevoegen",
+        "remove": "Verwijderen",
+        "move_up": "Omhoog",
+        "move_down": "Omlaag"
+      },
+      "helpers": {
+        "light_entity_id": "Elke lamp die je vanuit de kop van de kaart wilt schakelen.",
+        "power_entity_id": "Een slimme stekker of andere schakelaar die de printer van stroom voorziet. Laat leeg als je er geen hebt.",
+        "camera_entity_id": "Laat leeg om de kaart de camera van de printer te laten kiezen."
+      },
+      "options": {
+        "printer_art": {
+          "auto": "Passend bij mijn printer",
+          "kobra_s1": "Gesloten",
+          "kobra_s1_combo": "Gesloten met ACE",
+          "kobra_3": "Open frame",
+          "resin": "Hars",
+          "fdm": "Eenvoudig"
+        },
+        "media_view": {
+          "auto": "Automatisch",
+          "camera": "Camera",
+          "preview": "Printvoorbeeld",
+          "printer": "Printertekening",
+          "printer_model": "Tekening met model",
+          "none": "Niets"
+        },
+        "sections": {
+          "filament": "Filament",
+          "insights": "Verbruik en kosten"
+        },
+        "scale_factor": {
+          "1": "Even breed als de details",
+          "0.75": "Iets smaller",
+          "0.5": "Half zo breed als de details"
+        }
+      }
+    }
+  },
+  "panels": {
+    "initial": {
+      "printer_select": "Welke printer wil je openen?",
+      "no_printers": "Er zijn geen printers van deze integratie gevonden."
+    },
+    "main": {
+      "title": "Overzicht",
+      "cards": {
+        "main": {
+          "description": "Printergegevens",
+          "fields": {
+            "printer_name": "Naam",
+            "printer_id": "Printer-ID",
+            "printer_mac": "MAC-adres",
+            "printer_model": "Model",
+            "printer_fw_version": "Firmware",
+            "printer_fw_update_available": "Firmware-update",
+            "printer_online": "Verbinding",
+            "printer_available": "Status",
+            "curr_nozzle_temp": "Nozzle",
+            "curr_hotbed_temp": "Printbed",
+            "target_nozzle_temp": "Nozzle (doel)",
+            "target_hotbed_temp": "Printbed (doel)",
+            "job_state": "Printtaak",
+            "job_progress": "Voortgang",
+            "ace_fw_version": "ACE-firmware",
+            "ace_fw_update_available": "ACE-update",
+            "drying_active": "Drogen",
+            "drying_progress": "Resterende droogtijd"
+          }
+        }
+      },
+      "groups": {
+        "machine": "Machine",
+        "ace": "ACE",
+        "diagnostics": "Diagnose"
+      },
+      "presets": {
+        "title": "Kaartideeën",
+        "lede": "Kopieer er een naar de code-editor van een dashboardkaart.",
+        "full": "Alles",
+        "model": "Met model",
+        "compact": "Klein",
+        "vertical": "Hoog",
+        "copy": "Kopiëren",
+        "copied": "Gekopieerd"
+      }
+    },
+    "files_local": {
+      "title": "Printeropslag",
+      "cards": {}
+    },
+    "files_udisk": {
+      "title": "USB-stick",
+      "cards": {}
+    },
+    "files_cloud": {
+      "title": "Cloudbestanden",
+      "cards": {}
+    },
+    "print_no_cloud_save": {
+      "title": "Een bestand printen",
+      "cards": {}
+    },
+    "print_save_in_cloud": {
+      "title": "Printen en in de cloud bewaren",
+      "cards": {}
+    },
+    "debug": {
+      "title": "Debug",
+      "cards": {}
+    },
+    "files": {
+      "empty": "Geen bestanden weergegeven. Vernieuw om het aan de printer te vragen.",
+      "confirm_delete": "{name} verwijderen? Dit kan niet ongedaan worden gemaakt."
+    },
+    "print": {
+      "file": "Gesliced bestand",
+      "slots": "ACE-slots, één per kleur in het bestand (bijvoorbeeld 1, 2)",
+      "slots_invalid": "Slots moeten hele getallen zijn, gescheiden door komma's.",
+      "no_file": "Kies eerst een bestand.",
+      "uploading": "Uploaden…",
+      "started": "Naar de printer gestuurd."
+    }
+  }
+}

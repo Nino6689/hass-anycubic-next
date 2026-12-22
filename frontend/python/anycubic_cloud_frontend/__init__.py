@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-__version__ = "1.0.0b5"
+__version__ = "1.0.0b6"
 
 WEBCOMPONENT_NAME = "anycubic-cloud-panel"
 

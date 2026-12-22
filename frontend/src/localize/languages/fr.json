@@ -1,1 +1,327 @@
-{}
+{
+  "title": "Imprimantes Anycubic",
+  "common": {
+    "actions": {
+      "cancel": "annuler",
+      "pause": "mettre en pause",
+      "print": "Imprimer",
+      "resume": "reprendre",
+      "yes": "Oui",
+      "no": "Non",
+      "save": "Enregistrer",
+      "close": "Fermer",
+      "delete": "Supprimer",
+      "refresh": "Actualiser"
+    },
+    "messages": {
+      "refresh_unavailable": "Cette liste ne peut pas être récupérée avec la connexion actuelle, l'actualisation est donc désactivée.",
+      "no_printer": "Aucune imprimante sélectionnée",
+      "page_not_found": "Il n'y a rien à cette adresse.",
+      "unknown": "Inconnu"
+    },
+    "states": {
+      "printing": "Impression",
+      "paused": "En pause",
+      "finished": "Terminée",
+      "failed": "Échouée",
+      "cancelled": "Annulée",
+      "downloading": "Téléchargement",
+      "checking": "Vérification",
+      "preheating": "Préchauffage",
+      "slicing": "Tranchage",
+      "levelling": "Nivellement",
+      "idle": "Inactive",
+      "unknown": "Inconnu",
+      "offline": "Hors ligne",
+      "moving": "En mouvement",
+      "busy": "Occupée",
+      "available": "Prête",
+      "operational": "Prête",
+      "free": "Prête"
+    },
+    "values": {
+      "online": "En ligne",
+      "offline": "Hors ligne",
+      "drying": "Séchage en cours",
+      "not_drying": "Pas de séchage",
+      "available": "Disponible",
+      "busy": "Occupée",
+      "update_available": "Mise à jour disponible",
+      "up_to_date": "À jour",
+      "minutes": "min",
+      "layers": "couches"
+    }
+  },
+  "card": {
+    "fallback_name": "Imprimante 3D",
+    "buttons": {
+      "print_settings": "Paramètres d'impression",
+      "dry": "Sécher",
+      "runout_refill": "Recharge automatique",
+      "toggle_body": "Afficher ou masquer les détails",
+      "light": "Éclairage de l'imprimante",
+      "power": "Alimentation de l'imprimante"
+    },
+    "controls": {
+      "pause": "Pause",
+      "resume": "Reprendre",
+      "cancel": "Annuler",
+      "confirm_cancel": "Arrêter cette impression ? Elle ne pourra pas être reprise ensuite."
+    },
+    "progress": {
+      "layer": "Couche {current} sur {total}"
+    },
+    "media_view": {
+      "tabs": {
+        "camera": "Caméra",
+        "preview": "Aperçu",
+        "printer": "Imprimante",
+        "printer_model": "Imprimante avec modèle"
+      },
+      "live": "EN DIRECT",
+      "preview_alt": "Aperçu de l'impression en cours",
+      "camera_unavailable": "La caméra n'est pas disponible pour le moment.",
+      "player_unavailable": "Le lecteur vidéo n'a pas pu être chargé.",
+      "starting": "Démarrage de la vidéo…"
+    },
+    "move": {
+      "title": "Déplacer les axes",
+      "step": "Pas",
+      "home_all": "Mettre tous les axes à l'origine",
+      "home_xy": "Mettre X/Y à l'origine",
+      "home_z": "Mettre Z à l'origine",
+      "motors_off": "Libérer les moteurs",
+      "x_plus": "X+",
+      "x_minus": "X−",
+      "y_plus": "Y+",
+      "y_minus": "Y−",
+      "z_plus": "Monter Z",
+      "z_minus": "Descendre Z",
+      "moving": "Déplacement…",
+      "failed": "L'imprimante a refusé ce déplacement. Mettez d'abord l'axe Z seul à l'origine, puis réessayez."
+    },
+    "sections": {
+      "filament": "Filament",
+      "insights": "Consommation et coût"
+    },
+    "insights": {
+      "job_cost": "Cette impression",
+      "last_job_cost": "Impression précédente",
+      "filament_cost_total": "Dépensé en filament",
+      "job_filament_required": "Nécessaire à l'impression",
+      "job_filament_shortfall": "Manquant",
+      "nozzle_wear_percent": "Usure de la buse",
+      "spool_inventory_remaining": "Reste sur les bobines",
+      "insufficient": "Les bobines chargées n'ont peut-être pas assez de filament pour cette impression.",
+      "empty": "Les chiffres apparaissent ici une fois qu'une impression est terminée et que les poids des bobines ont été saisis."
+    },
+    "monitored_stats": {
+      "ETA": "Fin prévue",
+      "Elapsed": "Temps écoulé",
+      "Remaining": "Temps restant",
+      "Status": "État",
+      "Online": "Connexion",
+      "Availability": "Imprimante",
+      "Project": "Fichier",
+      "Layer": "Couche",
+      "Hotend": "Buse",
+      "Bed": "Plateau",
+      "T Hotend": "Buse (cible)",
+      "T Bed": "Plateau (cible)",
+      "Dry Status": "Séchage",
+      "Dry Time": "Séchage restant",
+      "Speed Mode": "Vitesse",
+      "Fan Speed": "Ventilateur de pièce",
+      "On Time": "Exposition",
+      "Off Time": "Temps lumière éteinte",
+      "Bottom Time": "Exposition des couches de base",
+      "Model Height": "Hauteur du modèle",
+      "Bottom Layers": "Couches de base",
+      "Z Up Height": "Hauteur de levée",
+      "Z Up Speed": "Vitesse de levée",
+      "Z Down Speed": "Vitesse de descente"
+    },
+    "print_settings": {
+      "heading": "Paramètres d'impression",
+      "confirm_heading": "Êtes-vous sûr ?",
+      "confirm_message": "Voulez-vous {action} l'impression ?",
+      "label_speed_mode": "Vitesse",
+      "label_nozzle_temp": "Température cible de la buse (°C)",
+      "label_hotbed_temp": "Température cible du plateau (°C)",
+      "label_fan_speed": "Ventilateur de pièce (%)",
+      "label_aux_fan_speed": "Ventilateur auxiliaire (%)",
+      "label_box_fan_speed": "Ventilateur du caisson",
+      "print_pause": "Pause",
+      "print_resume": "Reprendre",
+      "print_cancel": "Annuler l'impression",
+      "save_speed_mode": "Appliquer la vitesse",
+      "save_target_nozzle": "Appliquer la buse",
+      "save_target_hotbed": "Appliquer le plateau",
+      "save_fan_speed": "Appliquer le ventilateur",
+      "save_aux_fan_speed": "Appliquer le ventilateur auxiliaire",
+      "save_box_fan_speed": "Appliquer le ventilateur du caisson"
+    },
+    "drying_settings": {
+      "heading": "Séchage du filament",
+      "button_preset": "Préréglage {number}",
+      "button_stop_drying": "Arrêter le séchage",
+      "button_minutes": "min"
+    },
+    "spool_settings": {
+      "heading": "Emplacement {slot}",
+      "label_select_material": "Matériau",
+      "label_select_colour": "Couleur",
+      "label_preset_colours": "Couleurs enregistrées",
+      "placeholder_material": "Choisir…"
+    },
+    "configure": {
+      "tabs": {
+        "main": "Général",
+        "stats": "Lignes",
+        "colours": "Couleurs"
+      },
+      "labels": {
+        "printer_id": "Imprimante",
+        "vertical": "Placer l'image au-dessus des détails",
+        "round": "Arrondir les nombres",
+        "use_24hr": "Format 24 heures",
+        "show_settings_button": "Toujours proposer les paramètres d'impression",
+        "always_show": "Garder les détails ouverts au repos",
+        "temperature_unit": "Unité de température",
+        "light_entity_id": "Lumière",
+        "power_entity_id": "Interrupteur d'alimentation",
+        "camera_entity_id": "Caméra",
+        "scale_factor": "Largeur de l'image",
+        "slot_colors": "Raccourcis de couleur",
+        "media_view": "Image affichée en premier",
+        "printer_art": "Dessin de l'imprimante",
+        "show_controls": "Afficher les boutons d'impression",
+        "show_move_buttons": "Afficher les commandes des axes",
+        "sections": "Sections supplémentaires",
+        "no_camera": "Ne jamais démarrer de caméra",
+        "monitored_stats": "Choisissez les lignes à afficher et leur ordre",
+        "add_colour": "Ajouter une couleur",
+        "remove": "Retirer",
+        "move_up": "Monter",
+        "move_down": "Descendre"
+      },
+      "helpers": {
+        "light_entity_id": "N'importe quelle lumière que vous voulez commander depuis l'en-tête de la carte.",
+        "power_entity_id": "Une prise connectée ou un autre interrupteur qui alimente l'imprimante. Laissez vide si vous n'en avez pas.",
+        "camera_entity_id": "Laissez vide pour que la carte choisisse la caméra de l'imprimante."
+      },
+      "options": {
+        "printer_art": {
+          "auto": "Selon mon imprimante",
+          "kobra_s1": "Fermée",
+          "kobra_s1_combo": "Fermée avec ACE",
+          "kobra_3": "Cadre ouvert",
+          "resin": "Résine",
+          "fdm": "Simple"
+        },
+        "media_view": {
+          "auto": "Automatique",
+          "camera": "Caméra",
+          "preview": "Aperçu",
+          "printer": "Dessin de l'imprimante",
+          "printer_model": "Dessin avec modèle",
+          "none": "Rien"
+        },
+        "sections": {
+          "filament": "Filament",
+          "insights": "Consommation et coût"
+        },
+        "scale_factor": {
+          "1": "Même largeur que les détails",
+          "0.75": "Un peu plus étroite",
+          "0.5": "Moitié de la largeur des détails"
+        }
+      }
+    }
+  },
+  "panels": {
+    "initial": {
+      "printer_select": "Quelle imprimante voulez-vous ouvrir ?",
+      "no_printers": "Aucune imprimante de cette intégration n'a été trouvée."
+    },
+    "main": {
+      "title": "Vue d'ensemble",
+      "cards": {
+        "main": {
+          "description": "Détails de l'imprimante",
+          "fields": {
+            "printer_name": "Nom",
+            "printer_id": "ID de l'imprimante",
+            "printer_mac": "Adresse MAC",
+            "printer_model": "Modèle",
+            "printer_fw_version": "Micrologiciel",
+            "printer_fw_update_available": "Mise à jour du micrologiciel",
+            "printer_online": "Connexion",
+            "printer_available": "État",
+            "curr_nozzle_temp": "Buse",
+            "curr_hotbed_temp": "Plateau",
+            "target_nozzle_temp": "Buse (cible)",
+            "target_hotbed_temp": "Plateau (cible)",
+            "job_state": "Impression",
+            "job_progress": "Avancement",
+            "ace_fw_version": "Micrologiciel de l'ACE",
+            "ace_fw_update_available": "Mise à jour de l'ACE",
+            "drying_active": "Séchage",
+            "drying_progress": "Séchage restant"
+          }
+        }
+      },
+      "groups": {
+        "machine": "Machine",
+        "ace": "ACE",
+        "diagnostics": "Diagnostic"
+      },
+      "presets": {
+        "title": "Idées de cartes",
+        "lede": "Copiez l'une d'elles dans l'éditeur de code d'une carte de tableau de bord.",
+        "full": "Tout",
+        "model": "Avec modèle",
+        "compact": "Petite",
+        "vertical": "Haute",
+        "copy": "Copier",
+        "copied": "Copié"
+      }
+    },
+    "files_local": {
+      "title": "Stockage de l'imprimante",
+      "cards": {}
+    },
+    "files_udisk": {
+      "title": "Clé USB",
+      "cards": {}
+    },
+    "files_cloud": {
+      "title": "Fichiers du cloud",
+      "cards": {}
+    },
+    "print_no_cloud_save": {
+      "title": "Imprimer un fichier",
+      "cards": {}
+    },
+    "print_save_in_cloud": {
+      "title": "Imprimer et garder dans le cloud",
+      "cards": {}
+    },
+    "debug": {
+      "title": "Débogage",
+      "cards": {}
+    },
+    "files": {
+      "empty": "Aucun fichier listé. Actualisez pour interroger l'imprimante.",
+      "confirm_delete": "Supprimer {name} ? Cette action est irréversible."
+    },
+    "print": {
+      "file": "Fichier tranché",
+      "slots": "Emplacements de l'ACE, un par couleur du fichier (par exemple 1, 2)",
+      "slots_invalid": "Les emplacements doivent être des nombres entiers séparés par des virgules.",
+      "no_file": "Choisissez d'abord un fichier.",
+      "uploading": "Envoi en cours…",
+      "started": "Envoyé à l'imprimante."
+    }
+  }
+}
