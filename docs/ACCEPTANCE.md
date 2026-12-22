@@ -1882,3 +1882,56 @@ mutations of the formatter. The changed TypeScript compared with the 2.x card's 
 
 **Result: Beta 14 accepted.** Merged next #30. It also carries M1.
 
+
+## Beta 15 — a report from 3.0.0-beta.14 (D48)
+
+### D48. A box is found by its place in the list, whatever its id
+- **Source.** hass-anycubic #64 (Kobra X, machine type 20030, firmware 2.0.3.0, cloud with a Slicer token, upgraded from
+  2.x to 3.0.0-beta.14). The printer has one box: `id: -1`, `model_id` 40002, `status` 1, `loaded_slot` 3, four slots of
+  PLA+ each in status 5. The cloud record's `multi_color_box` and the integration's own state (diagnostics
+  `printers[0].printer.state.ace_boxes`) both hold it, with `id: -1`. Yet `ace_spools` reads `inactive` with
+  `spool_info: []` and `box_info: null`; `ace_loaded_slot`, the four `ace_slot_N`, `…_filament_remaining` and
+  `…_filament_remaining_percent` sensors are unavailable; and during a job at 66 % the forecast is `null`, so
+  `job_filament_required`, `job_filament_shortfall` and `filament_insufficient_for_job` are unavailable. On 2.x the same
+  printer showed `ace_spools` `active` with `box_id: -1` in `box_info`. The ACE device is named `<printer> ACE`, where 2.x
+  named it `<printer> Feeder`, so its entities read `… ACE ACE Spools`.
+  The cause: the first ACE is looked up as the box whose `id` is 0, else the box at position 0 **only if that box has no
+  id**. A box with id `-1` is neither.
+- **Expected:**
+  - The first ACE (the `ace_…` entities and `Device.ACE1`) is the **first box in the printer's box list**, and the second
+    ACE (`secondary_…`, `Device.ACE2`) the second, in the order the printer and the cloud list them. A box's `id` is a label
+    the printer and the cloud give it. Any id is valid: `-1`, `0`, `1`, a number not yet seen, or none. An id never decides
+    which entities a box feeds. With one box whose id is `-1`, every `ace_…` entity shows that box exactly as a box with id 0
+    would.
+  - A report or record that names a box by id (a pushed `multiColorBox` report, a drying report, a polled record or
+    printer-list row, an ACE firmware record) updates the box that already has that id. A box with an id not yet known is
+    added after the known ones, as today. Where boxes have no ids, or two boxes share one, position decides. Every per-box
+    lookup uses the same position: state, slots, the cloud's slot records, drying, firmware and its progress, the
+    remembered feeding slot, the loaded-slot fallback (B15, D43, first ACE only), the forecast and the ledger. So the first
+    box's firmware and drying entities show the first box whatever its id.
+  - Orders are unchanged: drying, stop drying, feed, retract, auto-refill and slot settings name the box by its **position**
+    (0 for the first ACE, 1 for the second), as they do today and as 2.x did. The services' `box_id` field is unchanged.
+  - On a Kobra X (model id 20030) the **first box's device is always `<printer> Feeder`, model `Built-in feeder`**, also
+    when it is the printer's only box (2.x named it so with one box too), and a second box's device is `<printer> <model>`
+    with no " 2". Only the device's name and model change. Its identifiers, the entities' unique ids and their entity ids do
+    not. How filament changes are matched to a box and slot does **not** change for a one-box Kobra X: D4's untagged
+    `channel_no` still names a slot of its only box. The D30 rules for a feed step's box still apply only with more than one
+    box.
+  - Nothing else changes: other printers' boxes, which all report ids 0 and 1 in list order today, map as before. The
+    ledger keeps its format (COMPAT).
+- **Tests:**
+  - A Kobra X with the #64 box (one box, `id: -1`, model 40002, four PLA+ slots in status 5, `loaded_slot` 3):
+    - `ace_spools` reads `active`, with four entries in `spool_info` and `box_info.box_id` `-1`;
+    - `ace_loaded_slot` reads 4;
+    - the four slot sensors show PLA+ with their colours, and their remaining grams come from the ledger;
+    - while a job runs, the forecast exists for slot 4 and `job_filament_required` has a value;
+    - when the job ends it is charged to slot 4 and its reel's signature, exactly as for a box with id 0;
+    - the device is `<printer> Feeder`, model `Built-in feeder`.
+  - The same box fed from the cloud record alone (no MQTT yet), and then a pushed `multiColorBox` report naming `id: -1`:
+    the report updates that box and adds no second one.
+  - Two boxes listed with ids `-1` and `0`: the first maps to the `ace_…` entities and the second to the `secondary_…`
+    entities, and each report updates its own box.
+  - Two boxes with ids `0` and `1` (Kobra S1, Kobra 3 with two ACE Pro units): every existing test passes unchanged.
+  - A one-box Kobra X whose untagged `channel_no` 3 progress update still marks slot 3 (D4).
+  - Drying, retract and auto-refill on the first box of the #64 printer send box 0.
+- The integration's version is raised to `3.0.0b15`. No frontend change is needed: the card reads the same entities.
