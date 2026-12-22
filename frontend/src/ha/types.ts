@@ -49,7 +49,13 @@ export interface HomeAssistant {
   entities: Record<string, EntityRegistryDisplayEntry>;
   devices: Record<string, DeviceRegistryEntry>;
   language: string;
-  locale?: { language: string };
+  /**
+   * The user's profile settings. `number_format` is one of "language" (the
+   * default), "system", "comma_decimal", "decimal_comma", "space_comma",
+   * "quote_decimal" or "none"; older Home Assistant versions send no locale,
+   * or one without it.
+   */
+  locale?: { language: string; number_format?: string };
   config: { currency?: string; unit_system?: { temperature?: string } };
   themes?: { darkMode?: boolean };
   callService(

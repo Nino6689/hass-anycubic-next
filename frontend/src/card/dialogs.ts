@@ -8,6 +8,7 @@ import { SPOOL_MATERIALS, callAction, pressButton, setSlotService } from "../lib
 import type { AceSlot } from "../lib/ace";
 import { hexToRgb, normaliseColour, rgbToHex, spoolRgb } from "../lib/colour";
 import type { Printer } from "../lib/entities";
+import { formatGiven, numberLocale } from "../lib/number";
 import { isPaused, isPrinting } from "../lib/state";
 import { confirmMessage, localize, type ConfirmVerb } from "../localize";
 import "../ui/dialog";
@@ -396,6 +397,7 @@ export class AnycubicDrying extends CardDialog {
       })
       .filter(({ key, duration, temp }) => p?.usable(key, "button") && positive(duration) && positive(temp));
     const stopKey = `${prefix}drying_stop`;
+    const loc = numberLocale(this.hass);
     return html`<anycubic-dialog
       .open=${this.open}
       .heading=${this.t("card.drying_settings.heading")}
@@ -404,8 +406,8 @@ export class AnycubicDrying extends CardDialog {
       <div class="stack">
         ${presets.map(({ n, key, duration, temp }) => {
           return html`<button class="btn" ?disabled=${this.busy} @click=${() => this.run(() => pressButton(this.hass!, p!, key))}>
-            ${this.t("card.drying_settings.button_preset", { number: n })} — ${duration}
-            ${this.t("card.drying_settings.button_minutes")} @ ${temp}°C
+            ${this.t("card.drying_settings.button_preset", { number: n })} — ${formatGiven(duration!, loc)}
+            ${this.t("card.drying_settings.button_minutes")} @ ${formatGiven(temp!, loc)}°C
           </button>`;
         })}
         ${p?.id(stopKey, "button")

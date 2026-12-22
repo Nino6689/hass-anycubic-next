@@ -1760,19 +1760,87 @@ changed TypeScript with the 2.x card's source. Eight mutations of the frontend. 
     French and Dutch write a decimal comma; English and Chinese a point); "system" follows the browser's; "comma_decimal"
     writes `1,234.5`, "decimal_comma" `1.234,5`, "space_comma" `1 234,5`, and "none" `1234.5`. Where `hass.locale` or its
     `number_format` is missing (an older Home Assistant), the display language decides.
+    **Fixed in hass-anycubic-next@93b8889** — `frontend/src/lib/number.ts`: `numberLocale(hass)` takes
+    `hass.locale.language` (else `hass.language`) and `hass.locale.number_format`; `localesFor()` maps "language" (and a
+    missing or unknown value) to the display language, "system" to the browser's locale, "comma_decimal" to en-US,
+    "decimal_comma" to German, "space_comma" to French and "none" to en-US without grouping, as Home Assistant's own
+    frontend does; it also takes Home Assistant's seventh value, "quote_decimal" (`1'234.5`, Swiss German; QUESTIONS
+    B14-Q1). A language Intl refuses falls back to English. `HomeAssistant['locale']` in `frontend/src/ha/types.ts` gains
+    an optional `number_format`. German, Spanish, French and Dutch write a comma (`25,00°C`), English and Chinese a point
+    (`25.00°C`). Tests in `frontend/tests/number.test.ts`: `shows 25,00°C in German and 25.00°C in English` (and French,
+    Chinese, the bed at `60,46°C`), `follows the profile's number format over the language`, `<setting> (<language>)
+    writes …` for each value with 1234.5, `system follows the browser's own locale`, `a missing locale, a missing
+    setting or an unknown one follow the language`, `follows the language when locale or its number_format is missing
+    (older Home Assistant)`.
   - The number of decimals shown is unchanged (two where the card shows two today, none with `round`), and so is the
     rounding. Grouping of thousands follows the same setting. Units stay where they are today (`°C`, `°F`, `%`, `g`).
+    **Fixed in hass-anycubic-next@93b8889** — `formatNumber(value, locale, maxDecimals, minDecimals)` rounds with
+    `value.toFixed(maxDecimals)` first and only then writes the result with Intl, so every digit is the one the card
+    showed before; the `round` paths keep their `Math.round`. Temperatures two decimals (none with `round`), progress up to
+    two with trailing zeros dropped (whole with `round`), nozzle wear one, the panel's drying share two, money without a currency
+    two, grams none. One difference: a value that rounds to zero no longer shows a minus sign (`-0.00°C` was possible; now
+    `0,00°C`). Grouping comes from the same Intl locale (`1.234 g` in German, `1,234 g` in English, `1234 g` with "none").
+    Units are appended as before, with no new space. Tests: `rounds exactly as toFixed did, for every number of decimals
+    the card shows` (213 values, 0–2 decimals, ties and negatives included, against `toFixed`), `keeps the round option's
+    Math.round` (`-2.5` → `-2°C`), `never writes a negative zero`, `grams group thousands as the setting says`, `the
+    progress beside the bar`, `shows 25°C with round, in every language`, `converts to °F as before`.
   - Unchanged: what a user types into a field (print settings, drying, spool weight and price) is read as it is today, a
     value sent to Home Assistant is a plain number, and the YAML examples in the panel stay YAML. Cost with a currency
     already goes through the language's currency format and keeps doing so, now with the same separator choice.
+    **Fixed in hass-anycubic-next@93b8889** — no input, service call or YAML changed: the print-settings fields
+    still show and send the plain state, the service data is still `Math.round(Number(...))`, `aria-valuenow` and bar
+    widths stay plain numbers, and the panel's YAML is untouched. `formatMoney` now calls `formatCurrency`, Intl's currency
+    format in the locale the setting chooses (`3,50 €` in German, `€3.50` in English; with "comma_decimal" `€1,234.50`,
+    which moves the symbol too, as in Home Assistant: QUESTIONS B14-Q2); a code Intl refuses still gives two decimals and
+    the code (`3,50 NOT A CODE`). Tests `a cost with a currency keeps Intl's currency format, with the same separator
+    choice`, `a cost without a currency in German uses a comma`. Text states stay text: the Project stat shows a job named
+    `1234.5` as it is (test `stats from numeric states, and text states left alone`).
   - One formatter does it, used everywhere a number is written out, so no fixed-point number is left in what the card
     and panel show.
+    **Fixed in hass-anycubic-next@93b8889** — every number goes through `src/lib/number.ts`: `formatTemperature`,
+    `formatPercent`, `formatMoney`, `formatGrams`, `formatDuration` and a new `formatProgress` in `src/lib/format.ts`
+    take the locale; in `card.ts` the temperatures, the progress and its "layer {current} of {total}", Elapsed and
+    Remaining, Layer, Fan Speed, Dry Time's minutes, On/Off/Bottom Time, Model Height, Bottom Layers, Z Up Height, Z Up
+    and Z Down Speed (numeric states keep the decimals they were sent with, `formatGiven`), and the insights (money,
+    grams, nozzle wear); in `dialogs.ts` the drying presets' minutes and temperature; in `panel/main-page.ts` the drying
+    progress (`dryingProgressText`, `1h 30m (25,00%)`); and, since @5995e38, the move pad's step chips (B14-A1, below).
+    Left as written: slot and preset numbers, which are whole numbers (B14-Q3), and clock times (B14-Q4). The guard: an
+    ESLint rule in `frontend/eslint.config.mjs` (`no-restricted-properties`) refuses `toFixed`, `toPrecision`,
+    `toLocaleString` and `Intl.NumberFormat` in `src/` outside `number.ts`, and test `no toFixed, toPrecision,
+    toLocaleString or Intl.NumberFormat outside src/lib/number.ts` scans every source file (Vite's glob import) for the
+    same; with the panel's old `pct.toFixed(2)` put back, lint and two tests fail.
   - The frontend's version is raised to the next 1.0.0 beta and the integration's to `3.0.0b14`.
+    **Done in hass-anycubic-next@93b8889** — `frontend/package.json` and `frontend/package-lock.json` (its two own
+    version fields) `1.0.0-beta.7`; `frontend/python/pyproject.toml`, `anycubic_cloud_frontend/__init__.py`,
+    `test_package.py` and `frontend/README.md` `1.0.0b7`; `manifest.json` `3.0.0b14`; README `3.0.0-beta.14`. No
+    dependency version changed: rebased onto M1 (`main` @ `4b12ecb`), the lockfile is main's tree with only its two own
+    version fields changed, and `npm audit` reports 0 vulnerabilities.
 - Tests (vitest): the nozzle at 25 °C shows `25,00°C` in German and `25.00°C` in English; `25°C` with `round`; each
   `number_format` value gives the separators above for a value such as 1234.5; a missing `locale` follows the language;
   a percentage and a cost without a currency in German use a comma; no `toFixed` result reaches the output unformatted
   (a test, or a lint rule, that fails if one is added). The card's existing tests keep passing, adjusted only where they
   pinned an English-format string under another language.
+
+  **Every case is in `frontend/tests/number.test.ts` (hass-anycubic-next@93b8889, the chips @5995e38),** 38 tests;
+  vitest 162 passed (124 before). The card's own `statValue`, `renderProgress` and `renderInsights`, the drying dialog's `render` and the panel's
+  `dryingProgressText` are run with a German, English, French and Chinese `hass`, so the card's output is checked, not
+  only the helpers. No existing test needed a change: none pinned an English number under another language, and with no
+  locale the helpers write English (a value of 1000 or more is now grouped there too, `1,234 g`, as the setting says).
+  Run locally on Node 26.15 and npm 12.2 in `frontend/`, after the rebase onto M1 (vitest 5): `npm ci`, `npm audit`
+  (0 vulnerabilities), `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, then the wheel built and
+  `test_package.py` (3) passed; Ruff, Mypy (strict) and pytest (640, coverage
+  97.37 %, uv Python 3.13) as `tests.yaml` runs them. Build output not committed. CI on PR #30 at `8b64398`
+  (rebased onto M1, B14-A1 included): Frontend `build` (lint, type-check, 162 unit tests, bundles, the Python package
+  check), Ruff, Mypy (strict), Pytest on 3.13 and 3.14, Hassfest, Hassfest's translation schema over every language and
+  HACS all pass.
+- **B14-A1 (acceptance request, PR #30). The move pad's step chips follow the number format.**
+  **Fixed in hass-anycubic-next@5995e38** — each chip's label is the `axis_step` option through `formatLeadingNumber()`
+  in `src/lib/number.ts`: the number at its start in the user's format, the rest as it is (`0,1 mm` and `1.500 mm` in
+  German, `0.1 mm` and `1,500 mm` in English; a label that does not start with a number is unchanged). The click still
+  calls `select.select_option` with the select's own option. Test `the move pad's step chips show the number format and
+  send the option unchanged (B14-A1)`: the card's rendered chips read `0,1 mm`, `1 mm`, `15 mm`, `1.500 mm` in German and
+  `0.1 mm`, `1 mm`, `15 mm`, `1,500 mm` in English, and clicking each sends `0.1 mm`, `1 mm`, `15 mm`, `1500 mm` exactly in
+  both; it fails with the label left raw, and with the formatted label sent. Test `a label that starts with a number`.
 
 ### M1 acceptance — 2026-12-22, `clean/m1` @ `7c37444`
 

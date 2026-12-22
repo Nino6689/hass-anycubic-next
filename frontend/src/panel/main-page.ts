@@ -6,12 +6,28 @@ import { copyText, defineOnce } from "../ha/dom";
 import type { HomeAssistant } from "../ha/types";
 import { PANEL_DEFAULTS, STATS_ACE, resolveConfig } from "../lib/config";
 import { Printer } from "../lib/entities";
-import { formatDuration, dryingRemainingPercent } from "../lib/format";
+import { formatDuration, formatPercent, dryingRemainingPercent } from "../lib/format";
+import { numberLocale, type NumberLocaleInput } from "../lib/number";
 import { cardYaml } from "../lib/yaml";
 import { localize } from "../localize";
 import { icon } from "../ui/icon";
 import { sharedStyles } from "../ui/styles";
 import "../card/card";
+
+/**
+ * The rail's drying progress: the time left, rounded, and the share of the
+ * drying still to go with two decimals, in the user's number format (D47).
+ * Undefined while not drying.
+ */
+export function dryingProgressText(
+  remainingMinutes: number | undefined,
+  totalMinutes: number | undefined,
+  locale?: NumberLocaleInput,
+): string | undefined {
+  const pct = dryingRemainingPercent(remainingMinutes, totalMinutes);
+  if (remainingMinutes === undefined || pct === undefined || !(remainingMinutes > 0)) return undefined;
+  return `${formatDuration(remainingMinutes * 60, true, locale)} (${formatPercent(pct, 2, locale)})`;
+}
 
 const BASE_STATS = ["Status", "ETA", "Elapsed", "Remaining"];
 const EXTRA_STATS = ["Online", "Availability", "Project", "Layer"];
@@ -94,10 +110,11 @@ export class AnycubicMainPage extends LitElement {
 
   private renderRail(p: Printer) {
     const d = p.device;
-    const rem = p.num("dry_status_remaining_time");
-    const pct = dryingRemainingPercent(rem, p.num("dry_status_total_duration"));
-    const drying =
-      rem !== undefined && pct !== undefined && rem > 0 ? `${formatDuration(rem * 60, true)} (${pct.toFixed(2)}%)` : undefined;
+    const drying = dryingProgressText(
+      p.num("dry_status_remaining_time"),
+      p.num("dry_status_total_duration"),
+      numberLocale(this.hass),
+    );
     const mac = d?.connections?.[0]?.[1];
     const diag: [string, string | undefined | null][] = [
       [this.f("printer_name"), p.name],
