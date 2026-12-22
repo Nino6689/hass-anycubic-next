@@ -1710,3 +1710,30 @@ changed TypeScript with the 2.x card's source. Eight mutations of the frontend. 
   - The frontend's version is not raised for this (no user-visible change); it ships with the next beta.
 - Tests: the existing suite, unchanged in what it checks; any test touched for the new vitest says why in its commit.
 
+## Beta 14 — numbers in the user's number format (D47)
+
+### D47. The card and the panel write numbers the way the user's Home Assistant does
+- **Source.** Beta 13 acceptance, photographed in German: the card shows the nozzle at `25.00°C`, with a decimal point,
+  where German writes `25,00 °C` and Home Assistant's own cards show a comma. The card and panel format numbers themselves
+  with a fixed point, whatever the language: temperatures (`formatTemperature`), the progress and drying percentages, nozzle
+  wear (`formatPercent`), a cost without a currency (`formatMoney`), and any other number they write out.
+- **Expected:**
+  - Every number the card and the panel write out follows the user's **number format** setting in their Home Assistant
+    profile (`hass.locale.number_format`): the default, "language", follows the display language (German, Spanish,
+    French and Dutch write a decimal comma; English and Chinese a point); "system" follows the browser's; "comma_decimal"
+    writes `1,234.5`, "decimal_comma" `1.234,5`, "space_comma" `1 234,5`, and "none" `1234.5`. Where `hass.locale` or its
+    `number_format` is missing (an older Home Assistant), the display language decides.
+  - The number of decimals shown is unchanged (two where the card shows two today, none with `round`), and so is the
+    rounding. Grouping of thousands follows the same setting. Units stay where they are today (`°C`, `°F`, `%`, `g`).
+  - Unchanged: what a user types into a field (print settings, drying, spool weight and price) is read as it is today, a
+    value sent to Home Assistant is a plain number, and the YAML examples in the panel stay YAML. Cost with a currency
+    already goes through the language's currency format and keeps doing so, now with the same separator choice.
+  - One formatter does it, used everywhere a number is written out, so no fixed-point number is left in what the card
+    and panel show.
+  - The frontend's version is raised to the next 1.0.0 beta and the integration's to `3.0.0b14`.
+- Tests (vitest): the nozzle at 25 °C shows `25,00°C` in German and `25.00°C` in English; `25°C` with `round`; each
+  `number_format` value gives the separators above for a value such as 1234.5; a missing `locale` follows the language;
+  a percentage and a cost without a currency in German use a comma; no `toFixed` result reaches the output unformatted
+  (a test, or a lint rule, that fails if one is added). The card's existing tests keep passing, adjusted only where they
+  pinned an English-format string under another language.
+
