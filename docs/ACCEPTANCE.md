@@ -1988,3 +1988,24 @@ mutations of the formatter. The changed TypeScript compared with the 2.x card's 
   Each fails on `main` at `04428ac` except `test_d48_charged_exactly_as_a_box_with_id_0[0]`, the control.
 - The integration's version is raised to `3.0.0b15`. No frontend change is needed: the card reads the same entities.
   **Fixed in hass-anycubic-next@28f38ab** — manifest and `README.md` `3.0.0b15`; no dependency version changed; no frontend change.
+
+### Beta 15 acceptance — 2026-12-22, `clean/beta15` @ `b692133` with `anycubic-lan` 0.1.3 and `anycubic-cloud-client` 0.1.6
+
+**Method.** The upgrade test over a fresh snapshot of the live install (3.0.0b14), Home Assistant 2026.12.3, the real Kobra S1
+in cloud mode (`--cloud-only`), idle, with `--actuate`. The unit tests on Python 3.13. Six mutations of the box lookup and
+naming. The changed Python compared with 2.x; the secret scan; CI. No Kobra X is on the development machine: the #64 box is
+covered by the implementation team's tests, built from the spec's values.
+
+- **Upgrade.** The entry loads; data, options, devices and the filament ledger unchanged; no entity id changed or added;
+  **131 compared entities match live** (the job preview's timestamp differs only by when each side fetched it); light
+  off/on and part fan 20 % → 0 work over the cloud. The Kobra S1's boxes (ids 0 and 1) and device names are unchanged.
+- **Mutations: 6 of 6 caught** — beta 14's id-based `ace_box` (14 tests fail), the feeder name only with two boxes, the
+  naming rule ignoring a one-box Kobra X, a shared id taking the first box, the remembered feed kept by id, and an ACE
+  feed's `unit_no` read one place off.
+- **B15-Q1** answered: a new install's entity ids follow the device's name, as 2.x (`28f38ab`); the entity-id suggestion
+  was removed and three `test_beta3.py` tests' ids changed to `…_feeder_…`. **B15-Q2, B15-Q3**: the interim choices stand.
+- 659 tests (640 before), coverage 98 %; CI: all 7 checks pass.
+- Similarity: the changed Python shares at most 7 lines with 2.x (Home Assistant imports already in `update.py`); the whole
+  integration's longest run is unchanged (the error-code table). Secret scan: 0 hits in 7 files.
+
+**Accepted.** Released as 3.0.0-beta.15.
