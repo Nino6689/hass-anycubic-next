@@ -40,7 +40,7 @@ import {
   formatTemperature,
   parseDurationSeconds,
 } from "../lib/format";
-import { formatGiven, formatNumber, numberLocale, type NumberLocale } from "../lib/number";
+import { formatGiven, formatLeadingNumber, formatNumber, numberLocale, type NumberLocale } from "../lib/number";
 import { isPaused, isPrinting, isRunning, printState, stateSource, statusCategory, statusStat } from "../lib/state";
 import { entityStateWord, localize } from "../localize";
 import { icon } from "../ui/icon";
@@ -437,7 +437,7 @@ export class AnycubicCard extends LitElement {
                 ?disabled=${this.pending.has("axis_step")}
                 @click=${() => this.act("axis_step", () => selectOption(this.hass!, p, "axis_step", o))}
               >
-                ${o}
+                ${formatLeadingNumber(o, this.loc)}
               </button>`,
             )}
           </div>`

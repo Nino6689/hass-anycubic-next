@@ -13,7 +13,14 @@ import {
   formatProgress,
   formatTemperature,
 } from "../src/lib/format";
-import { formatCurrency, formatGiven, formatNumber, localesFor, numberLocale } from "../src/lib/number";
+import {
+  formatCurrency,
+  formatGiven,
+  formatLeadingNumber,
+  formatNumber,
+  localesFor,
+  numberLocale,
+} from "../src/lib/number";
 import { dryingProgressText } from "../src/panel/main-page";
 import { device, hassWith } from "./fixtures";
 
@@ -38,6 +45,13 @@ function hassFor(language: string, number_format?: string, withLocale = true) {
       { id: "sensor.kobra_cost", device: "p1", key: "job_cost", state: "1234.5" },
       { id: "sensor.kobra_need", device: "p1", key: "job_filament_required", state: "1234.4" },
       { id: "sensor.kobra_wear", device: "p1", key: "nozzle_wear_percent", state: "12.34" },
+      {
+        id: "select.kobra_axis_step",
+        device: "p1",
+        key: "axis_step",
+        state: "0.1 mm",
+        attrs: { options: ["0.1 mm", "1 mm", "15 mm", "1500 mm"] },
+      },
       {
         id: "button.kobra_dry_1",
         device: "p1",
@@ -79,14 +93,33 @@ type CardInternals = {
   statValue(stat: string): unknown;
   renderProgress(): unknown;
   renderInsights(): unknown;
+  renderMovePad(): unknown;
 };
+
+/** The step chips of a rendered move pad: their label and click handler. */
+function chips(v: unknown, out: { label: string; click: () => unknown }[] = []) {
+  if (Array.isArray(v)) v.forEach((x) => chips(x, out));
+  else if (v && typeof v === "object" && "strings" in v && "values" in v) {
+    const t = v as { strings: readonly string[]; values: unknown[] };
+    if (t.strings.join("").includes('class="chip')) {
+      const click = t.values.find((x) => typeof x === "function") as () => unknown;
+      out.push({ label: visible(t.values[t.values.length - 1]), click });
+    } else t.values.forEach((x) => chips(x, out));
+  }
+  return out;
+}
 
 function card(hass: HomeAssistant, config: Record<string, unknown> = {}) {
   const c = new AnycubicCard() as unknown as CardInternals;
   c.hass = hass;
   c.setConfig({ printer_id: "p1", round: false, ...config });
   c.willUpdate(new Map<string, unknown>([["raw", undefined], ["hass", undefined]]));
-  return { stat: (s: string) => visible(c.statValue(s)), progress: () => visible(c.renderProgress()), insights: () => visible(c.renderInsights()) };
+  return {
+    stat: (s: string) => visible(c.statValue(s)),
+    progress: () => visible(c.renderProgress()),
+    insights: () => visible(c.renderInsights()),
+    chips: () => chips(c.renderMovePad()),
+  };
 }
 
 describe("the nozzle on the card (D47)", () => {
@@ -255,6 +288,33 @@ describe("the card and the panel write numbers in the user's format (D47)", () =
     const en = card(hassFor("en")).insights();
     expect(en).toContain("1,234.50");
     expect(en).toContain("12.3%");
+  });
+  it("the move pad's step chips show the number format and send the option unchanged (B14-A1)", async () => {
+    expect(card(hassFor("de")).chips().map((c) => c.label)).toEqual(["0,1 mm", "1 mm", "15 mm", "1.500 mm"]);
+    expect(card(hassFor("en")).chips().map((c) => c.label)).toEqual(["0.1 mm", "1 mm", "15 mm", "1,500 mm"]);
+    for (const lang of ["de", "en"]) {
+      const hass = hassFor(lang);
+      const calls: unknown[][] = [];
+      hass.callService = async (...args: unknown[]) => {
+        calls.push(args);
+      };
+      const pad = card(hass).chips();
+      for (const chip of pad) await chip.click();
+      expect(calls).toEqual(
+        ["0.1 mm", "1 mm", "15 mm", "1500 mm"].map((option) => [
+          "select",
+          "select_option",
+          { entity_id: "select.kobra_axis_step", option },
+        ]),
+      );
+    }
+  });
+  it("a label that starts with a number", () => {
+    expect(formatLeadingNumber("0.1 mm", "de")).toBe("0,1 mm");
+    expect(formatLeadingNumber("12.50", "de")).toBe("12,50");
+    expect(formatLeadingNumber("Standard", "de")).toBe("Standard");
+    expect(formatLeadingNumber("0.1mm", "de")).toBe("0.1mm");
+    expect(formatLeadingNumber("Mode 2", "de")).toBe("Mode 2");
   });
   it("the drying presets in the card's dialog", () => {
     const hass = hassFor("de");

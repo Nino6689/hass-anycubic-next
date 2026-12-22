@@ -117,6 +117,17 @@ export function formatGiven(value: string | number, locale: NumberLocaleInput): 
 }
 
 /**
+ * A label that starts with a number, such as a select option `"0.1 mm"`: the
+ * number in the user's format, the rest as it is (`0,1 mm` in German). A
+ * label that does not start with a plain decimal number is returned unchanged.
+ * Only for showing: the option itself is what is sent back.
+ */
+export function formatLeadingNumber(label: string, locale: NumberLocaleInput): string {
+  const m = /^([-+]?\d+(?:\.\d+)?)(?=$|\s)(.*)$/s.exec(label);
+  return m ? `${formatGiven(m[1], locale)}${m[2]}` : label;
+}
+
+/**
  * An amount of money. With a currency, Intl's currency format in the locale
  * the setting chooses; without one, two decimals; with a code Intl refuses,
  * two decimals and the code.
