@@ -56,3 +56,6 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
+          # A repository setting, not a file: the repository has no topics
+          # yet (QUESTIONS B12-Q3). Every other check runs.
+          ignore: topics
