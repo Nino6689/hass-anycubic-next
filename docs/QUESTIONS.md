@@ -335,6 +335,7 @@ rename is wanted for existing installs.
   so the ledger's 2.x shape (COMPAT §6) is untouched. It is not removed with
   the entry, like the ledger.
 - Translations: the integration ships English only, so only `en.json`.
+  (Since Beta 12, D45: also `de`, `es`, `fr`, `nl` and `zh-Hans`.)
 
 **B6-Q8. D32 and the panel's drying figure.** D32 says the card's bar should
 fill "like the print bar and the panel". FRONTEND.md (panel ACE group) says
@@ -499,3 +500,42 @@ would still match `x.co.uk`. **Interim choice:** the two-label rule only, no
 public-suffix list, since the pin is Anycubic's private root. Is that enough?
 
 **Answered (PR #22): yes.** Closed.
+
+## Beta 12 — D45 (implementation team, 2026-12-22)
+
+Interim choices are in place in `translations/` (hass-anycubic-next@2daccbe)
+and `.github/workflows/validate.yaml` (@29d1e91); each can change without
+touching stored data, though a changed entity name also changes the id of
+entities created after it in `de`, `es`, `fr` and `nl`.
+
+**B12-Q1. D45: the card has no strings in the five languages.** D45 says
+the card speaks `de`, `es`, `fr`, `nl` and `zh-Hans` and that its strings may
+be read so the card and the integration call the same thing the same. At
+`b28b8d7` those five files in `frontend/src/localize/languages/` are `{}`:
+the card shows English in every language (FRONTEND §5.1 still lists six
+complete languages). **Interim choice:** the integration's words follow Home
+Assistant's own terms alone; the card is not translated in this beta, which
+D45 does not ask for. Should the card get the same five languages in a later
+beta, from the same words?
+
+**B12-Q2. D45: the printer's menu path.** Three strings tell the user where
+LAN Mode is on the printer: "Settings → Network → LAN Mode" (and "Settings →
+Network"). D45 keeps "LAN Mode" as the printer's screen shows it, and the
+spec does not say how the screen words "Settings" and "Network" in other
+languages. **Interim choice:** the whole path is kept in English in every
+language, like the setting's name. Does the printer show these menus
+translated, and if so, in which words?
+
+**B12-Q3. D45: HACS and the repository's topics.** HACS validation
+(`hacs/action`) passes nine of its ten checks; the tenth fails with "The
+repository has no valid topics", a GitHub repository setting rather than a
+file. **Interim choice:** the `HACS` job ignores `topics`, so it guards the
+files. Could the repository get topics (for example `home-assistant`,
+`hacs`, `integration`, `anycubic`, `3d-printing`), after which the ignore
+goes?
+
+**B12-Q4. D45: "Secondary ACE".** The second ACE's entities are named
+"Secondary ACE …" in English. **Interim choice:** each language says "second
+ACE" (`zweite ACE`, `segundo ACE`, `deuxième ACE`, `tweede ACE`,
+`第二台 ACE`), never "ACE 2", which reads as the product ACE 2 Pro. Is that
+right?
