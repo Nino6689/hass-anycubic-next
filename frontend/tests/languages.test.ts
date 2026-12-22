@@ -204,6 +204,16 @@ describe("D46: the lookup is unchanged", () => {
 });
 
 describe("D46: names and units", () => {
+  it("English says ACE, never colour box (B13-A1)", () => {
+    const named = [...strings(en)].filter(([, text]) => /colou?r box/i.test(text)).map(([k]) => k);
+    expect(named).toEqual([]);
+    expect(localize("en", "panels.main.groups.ace")).toBe("ACE");
+    expect(localize("en", "panels.main.cards.main.fields.ace_fw_version")).toBe("ACE firmware");
+    expect(localize("en", "panels.main.cards.main.fields.ace_fw_update_available")).toBe("ACE update");
+    expect(localize("en", "panels.print.slots")).toBe("ACE slots, one per colour in the file (for example 1, 2)");
+    expect(localize("en", "card.configure.options.printer_art.kobra_s1_combo")).toBe("Enclosed with ACE");
+  });
+
   it.each(OTHERS)("%s keeps product names and units", (lang) => {
     const theirs = strings(LANGUAGES[lang]);
     for (const [k, text] of strings(en)) {

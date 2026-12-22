@@ -17,9 +17,13 @@ export type PrintMode = "no_cloud_save" | "save_in_cloud";
 
 export const ACCEPT = ".gcode,.pwsp,.pwsq,.zip";
 
-/** `"1, 2 5"` → `[1, 2, 5]`; undefined for bad input, `[]` for empty. */
+/**
+ * `"1, 2 5"` → `[1, 2, 5]`; undefined for bad input, `[]` for empty. Spaces,
+ * commas and semicolons separate, the full-width "，" and "；" and the
+ * enumeration comma "、" of a Chinese keyboard too (B13-A2).
+ */
 export function parseSlots(text: string): number[] | undefined {
-  const parts = text.split(/[\s,;]+/).filter((s) => s !== "");
+  const parts = text.split(/[\s,;，；、]+/).filter((s) => s !== "");
   const nums = parts.map(Number);
   if (nums.some((n) => !Number.isInteger(n) || n < 1)) return undefined;
   return nums;
@@ -72,7 +76,7 @@ export class AnycubicPrintPage extends LitElement {
       return;
     }
     const slots = parseSlots(this.slots);
-    // A printer with a colour box needs at least one slot (BEHAVIOUR.md §4.4).
+    // A printer with an ACE needs at least one slot (BEHAVIOUR.md §4.4).
     if (needsSlots && (slots === undefined || slots.length === 0)) {
       this.error = this.t("panels.print.slots_invalid");
       return;

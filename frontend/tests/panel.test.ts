@@ -38,6 +38,15 @@ describe("print slots", () => {
     expect(parseSlots("a")).toBeUndefined();
     expect(parseSlots("1.5")).toBeUndefined();
   });
+  it("accepts the separators of a Chinese keyboard (B13-A2)", () => {
+    expect(parseSlots("1，2")).toEqual([1, 2]);
+    expect(parseSlots("1；2")).toEqual([1, 2]);
+    expect(parseSlots("1、2")).toEqual([1, 2]);
+    expect(parseSlots("1, 2，3")).toEqual([1, 2, 3]);
+    expect(parseSlots("1，，2；")).toEqual([1, 2]);
+    expect(parseSlots("1，a")).toBeUndefined();
+    expect(parseSlots("1。2")).toBeUndefined();
+  });
 });
 
 const printer = device("p1");
