@@ -569,6 +569,8 @@ Should these three move to keys of their own (for example
 `card.print_settings.confirm_verbs.*`, or a whole sentence per verb) so that
 a later button can never pick up the sentence form?
 
+**Answered (PR #26): keep the interim choice.** No new keys: the three are used only in the confirmation sentence, and the tests pin it word for word. Closed.
+
 **B13-Q2. D46: "Colour box" or "ACE".** The card's English says "Colour box"
 (`panels.main.groups.ace`, the panel's `ace_fw_version` and
 `ace_fw_update_available` fields, `panels.print.slots`,
@@ -581,6 +583,8 @@ the same thing be called the same in the card and the integration.
 Should the English card say "ACE" too, or should the translations say
 "colour box" in each language?
 
+**Answered (PR #26): the English card says "ACE" too** (request B13-A1). Done in hass-anycubic-next@0f97e4b: "ACE", "ACE firmware", "ACE update", "ACE slots, one per colour in the file (for example 1, 2)", "Enclosed with ACE"; a test keeps "colour box" out of the English strings. Closed.
+
 **B13-Q3. D46: slot numbers typed on a Chinese keyboard.** The print page
 splits slot numbers on spaces, ASCII commas and semicolons (`parseSlots`). A
 Chinese input method usually types the full-width comma "，", which the
@@ -589,9 +593,13 @@ Chinese help text asks for ASCII commas ("以英文逗号分隔"); the parser is
 unchanged, since D46 changes no behaviour. Should `parseSlots` also accept
 "，" and "；"?
 
+**Answered (PR #26): yes, `parseSlots` accepts full-width separators** (request B13-A2). Done in hass-anycubic-next@0f97e4b: it also splits on "，", "；" and "、", and the Chinese error text no longer asks for English commas. Closed.
+
 **B13-Q4. D46: the minutes word in Chinese.** "Units stay as they are." The
 card writes `common.values.minutes` and `card.drying_settings.button_minutes`
 ("min") after a number. **Interim choice:** "min" in `de`, `es`, `fr` and
 `nl`, which write it so; "分钟" in `zh-Hans`, as the integration's Chinese does
 in its option labels ("预设 1 时长（分钟）"). °C and % stay everywhere. Is
 "分钟" right, or should Chinese keep "min" too?
+
+**Answered (PR #26): "分钟" in zh-Hans is right.** Closed.

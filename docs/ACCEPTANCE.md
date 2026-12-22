@@ -1579,7 +1579,8 @@ of the code and the secret scan; CI.
     the USB stick and cloud files, and the print and delete actions. Standard words follow Home Assistant core 2026.2.3's own
     translations (PrusaLink's printer terms; `update`'s "Update available" and "Up-to-date"; Lovelace's word for a dashboard
     in `es` and `zh-Hans`). Address: `du`, `tú`, `vous`, `je`, and `您` as in the integration's Chinese. The card's English
-    "Colour box" is "ACE" in the five languages, the integration's name for the same unit (QUESTIONS B13-Q2). Test
+    "Colour box" is "ACE" in the five languages, the integration's name for the same unit (QUESTIONS B13-Q2), and in
+    English too since @0f97e4b (B13-A1, below). Test
     `<lang> leaves no sentence in English`: no string of 12 or more characters is left as its English string.
   - A sentence that has a word filled in reads correctly in every language. Today `card.print_settings.confirm_message`
     ("Do you want to {action} the print?") is filled with `common.actions.pause`, `resume` or `cancel`, which are button
@@ -1599,7 +1600,7 @@ of the code and the secret scan; CI.
     the printer's own setting). Units stay as they are. The second unit is "second ACE", never "ACE 2", as in D45.
     **Fixed in hass-anycubic-next@fec0bfd** — test `<lang> keeps product names and units`: every string keeps at least as many
     of Anycubic, °C, %, X+, X−, Y+, Y− and 3D as its English string, and none contains "ACE 2". The card has no "Secondary
-    ACE" string; "ACE" stays a name everywhere. "min" stays "min" except in Chinese, which writes 分钟 (B13-Q4).
+    ACE" string; "ACE" stays a name everywhere. "min" stays "min" except in Chinese, which writes 分钟 (B13-Q4, answered: right).
   - The lookup is unchanged (FRONTEND §5.2): the exact language, then its base language, then English, per key. So `de-CH`
     now shows German, and a key missing from a language still falls back to English.
     **Already holds (the lookup is not changed)** — tests `gives a region its base language` (`de-CH` German, `fr-CA`
@@ -1642,4 +1643,19 @@ of the code and the secret scan; CI.
   the implementation team doesn't commit build output.
   **Holds** — `frontend/dist/` and the Python package's `_build.py` and `dist/` are ignored by `frontend/.gitignore`; the
   bundles were built locally to check, and not committed.
+- **B13-A1 (acceptance request, PR #26). The English card says "ACE", not "Colour box".**
+  **Fixed in hass-anycubic-next@0f97e4b** — `en.json`: `panels.main.groups.ace` "ACE", the panel's `ace_fw_version` "ACE
+  firmware" and `ace_fw_update_available` "ACE update", `panels.print.slots` "ACE slots, one per colour in the file (for
+  example 1, 2)", `card.configure.options.printer_art.kobra_s1_combo` "Enclosed with ACE" (the integration's "ACE", in the
+  card's sentence case); the five other languages already said ACE and are unchanged. Test `English says ACE, never colour
+  box (B13-A1)` in `languages.test.ts`: no English string matches `colou?r box` (any case), and the five strings read as
+  above. No existing test expected the old text. The comment in `print-page.ts` says ACE too.
+- **B13-A2 (acceptance request, PR #26). Slot numbers typed on a Chinese keyboard are accepted.**
+  **Fixed in hass-anycubic-next@0f97e4b** — `parseSlots` (`frontend/src/panel/print-page.ts`) splits on the full-width comma
+  "，", the full-width semicolon "；" and the enumeration comma "、" as on spaces, "," and ";"; anything that is not a whole
+  number of 1 or more is still refused. Test `accepts the separators of a Chinese keyboard (B13-A2)` in `panel.test.ts`:
+  "1，2", "1；2" and "1、2" give `[1, 2]`, "1, 2，3" gives `[1, 2, 3]`, repeated separators are one, "1，a" and "1。2" are
+  refused; it fails with the old pattern. The Chinese `panels.print.slots_invalid` now reads "槽位必须是以逗号分隔的整数，全角或半角逗号均可。"
+  (commas of either width), no longer asking for English commas. vitest 124 passed (`languages.test.ts` 42, `panel.test.ts`
+  9); lint, type-check and build pass; Ruff, Mypy and pytest (640, 97.37 %) unchanged.
 
