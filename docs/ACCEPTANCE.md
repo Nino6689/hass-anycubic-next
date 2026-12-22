@@ -1445,3 +1445,31 @@ secret scan. CI, including the library's OpenSSL 4 job.
 **Result: Beta 11 accepted.** Merged anycubic-cloud-client #8 (`900eafb`), released as 0.1.6, and next #22 (`054d8f9`). The pins
 are `anycubic-lan` 0.1.3 and `anycubic-cloud-client` 0.1.6.
 
+
+## Beta 12 — the integration in five more languages (D45)
+
+### D45. The integration is translated into German, Spanish, French, Dutch and Simplified Chinese
+- **Source.** 3.0.0-beta.1 shipped "English only for now". 2.x and 3.0's own card and panel (FRONTEND.md §5.2) speak `de`,
+  `es`, `fr`, `nl` and `zh-Hans`, so a user on one of those languages who moves from 2.x to 3.0 sees the integration's
+  entity names, set-up and options screens, repairs, errors and actions fall back to English. A field report (#51) was written
+  from a Spanish install. This blocks 3.0 becoming the stable release.
+- **Expected:**
+  - `translations/` holds `de.json`, `es.json`, `fr.json`, `nl.json` and `zh-Hans.json` next to `en.json`. Each has exactly the
+    keys of `en.json` (no missing key, no extra key), and every string keeps exactly the placeholders of its English string
+    (`{name}`-style, same names, same count). Markdown links and URLs in a string are kept, with only the link text translated.
+  - The translations are made fresh from 3.0's own `en.json`: never taken from 2.x or from any excluded source. For standard
+    words (Press, Start, Stop, temperature, duration and the like) use the terms Home Assistant itself uses in that language.
+    Home Assistant core's translations may be read for that. The card's own strings in `frontend/src/localize/languages/`
+    are 3.0's and may be read so the same thing is called the same in the card and the integration.
+  - Product and model names are not translated (Anycubic, Kobra, ACE Pro, ACE 2 Pro, Slicer Next, LAN Mode where it names the
+    printer's own setting as its screen shows it). Units stay as they are.
+  - Updating changes no entity id, unique id, device, setting or stored history: existing entities keep their ids, which the
+    registry holds. **Fact:** for `de`, `es`, `fr` and `nl` (not `zh-Hans`) Home Assistant builds a *new* entity's id from
+    that language's name, so entities created after the update, or on a new install, in those languages get ids from the
+    new translations, as they do from 2.x's; such ids may differ in wording from 2.x's, which is accepted. Names shown to
+    a 2.x user may be worded differently from 2.x; names a user customised are untouched.
+  - Hassfest and HACS validation pass with the new files.
+  - A new string added to `en.json` later is caught by a test until every language has it.
+- Tests: for each language, the key set equals `en.json`'s and each string's placeholders equal its English string's; every
+  file is valid JSON in Home Assistant's translation schema (hassfest in CI). A test that loads the integration with
+  `language` set to `de` and checks one entity name, one config-flow title and one repair title come out in German.
