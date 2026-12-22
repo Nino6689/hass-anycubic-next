@@ -1829,7 +1829,10 @@ changed TypeScript with the 2.x card's source. Eight mutations of the frontend. 
   Run locally on Node 26.15 and npm 12.2 in `frontend/`, after the rebase onto M1 (vitest 5): `npm ci`, `npm audit`
   (0 vulnerabilities), `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, then the wheel built and
   `test_package.py` (3) passed; Ruff, Mypy (strict) and pytest (640, coverage
-  97.37 %, uv Python 3.13) as `tests.yaml` runs them. Build output not committed.
+  97.37 %, uv Python 3.13) as `tests.yaml` runs them. Build output not committed. CI on PR #30 at `8b64398`
+  (rebased onto M1, B14-A1 included): Frontend `build` (lint, type-check, 162 unit tests, bundles, the Python package
+  check), Ruff, Mypy (strict), Pytest on 3.13 and 3.14, Hassfest, Hassfest's translation schema over every language and
+  HACS all pass.
 - **B14-A1 (acceptance request, PR #30). The move pad's step chips follow the number format.**
   **Fixed in hass-anycubic-next@5995e38** — each chip's label is the `axis_step` option through `formatLeadingNumber()`
   in `src/lib/number.ts`: the number at its start in the user's format, the rest as it is (`0,1 mm` and `1.500 mm` in
