@@ -1635,7 +1635,9 @@ of the code and the secret scan; CI.
   word`); `catches a key added to en.json alone, and a changed placeholder` keeps the en-only key check in the suite (each
   language reports "missing card.new_label"). Run locally on Node 26.15 and npm 12.2 in `frontend/`: `npm ci`, `npm run lint`,
   `npm run typecheck`, `npm test`, `npm run build`, then the wheel built and `test_package.py` (3) passed; Ruff, Mypy (strict)
-  and pytest (640, coverage 97.37 %, uv Python 3.13) as `tests.yaml` runs them.
+  and pytest (640, coverage 97.37 %, uv Python 3.13) as `tests.yaml` runs them. CI on PR #26 at `160eca3`: Frontend `build`
+  (lint, type-check, unit tests, bundles, the Python package check), Ruff, Mypy (strict), Pytest on 3.13 and 3.14, Hassfest,
+  Hassfest's translation schema over every language and HACS all pass.
 - The specification team builds the bundles from the merged commit for the release (`npm run build`), as for every beta;
   the implementation team doesn't commit build output.
   **Holds** — `frontend/dist/` and the Python package's `_build.py` and `dist/` are ignored by `frontend/.gitignore`; the
