@@ -1659,3 +1659,36 @@ of the code and the secret scan; CI.
   (commas of either width), no longer asking for English commas. vitest 124 passed (`languages.test.ts` 42, `panel.test.ts`
   9); lint, type-check and build pass; Ruff, Mypy and pytest (640, 97.37 %) unchanged.
 
+### Beta 13 acceptance — 2026-12-22, `clean/beta13` @ `bac474b` with `anycubic-lan` 0.1.3 and `anycubic-cloud-client` 0.1.6
+
+**Method.** The upgrade test over a fresh snapshot of the live install (3.0.0b12), Home Assistant 2026.12.3, the real Kobra S1
+in cloud mode (`--cloud-only`), idle, with `--actuate`; then twice more with the bundles built from `bac474b` served from
+`www/` and the panel and card photographed in WebKit with the browser set to German (`de-DE`) and to Chinese (`zh-CN`). The
+five card files compared with the 2.x card's and integration's translations (the specification team may read them), and the
+changed TypeScript with the 2.x card's source. Eight mutations of the frontend. The secret scan; CI.
+
+- **Upgrade.** All three runs: the entry loads; data, options, devices and the filament ledger unchanged; no entity id
+  changed or added; **131 of 131 compared entities match live**; light off/on and part fan 20 % → 0 work over the cloud. The
+  same figures as Beta 12: the card's strings change no stored data. The first run's log ends with the harness-timing
+  warning described at Beta 11.
+- **The card in German and Chinese.** The card and the whole panel show the language: in German "Fertig", "Schicht 190 von
+  190", "Verstrichene Zeit", "Düse", "Heizbett", "Restzeit", "Bauteillüfter", "Trocknung"; in Chinese the panel's tabs, the
+  device and ACE boxes, the stats, the card examples and their headings. No English left but product names and the YAML
+  examples. (The German card writes `25.00°C` with a point: number formatting, not a string; not this beta's.)
+- **Not copied from 2.x.** Strings identical to 2.x's card or integration strings are short labels ("Druckeinstellungen",
+  "Temperatureinheit", "Speichern", "Reprendre", "打印设置"): 57 in `de`, 53 in `es`, 57 in `fr`, 60 in `nl`, 61 in `zh-Hans`, of
+  233, a third of them also 3.0's own Beta 12 words; none is a sentence. The changed TypeScript shares at most 3 lines (generic
+  CSS) with the 2.x card's source.
+- **Mutations: 8 of 8 caught** — a German key removed, a French placeholder renamed, "Colour box" back in English, German
+  dropped from the lookup, a Dutch confirmation verb in English, and each of "，", "；" and "、" removed from `parseSlots`.
+- **B13-A1 and B13-A2:** done in `0f97e4b` (English says "ACE"; `parseSlots` takes the full-width separators). B13-Q1–Q4
+  answered.
+- **CI:** the frontend build (lint, type-check, 124 unit tests, bundles, the Python package check), Hassfest, the translation
+  schema over every language, HACS, Ruff, Mypy (strict), Pytest on 3.13 and 3.14 (640). The secret scan found 0 hits in the
+  24 changed files.
+- **Clean room.** The implementation was a local subagent with a fresh context (only the brief in #25 and the answers on
+  PR #26), barred from `~/Development` and every excluded path, in its own folder; its log row lists what it read outside its
+  clone (Home Assistant's own translations), none of it excluded.
+
+**Result: Beta 13 accepted.** Merged next #26 (`2ea350c`).
+
