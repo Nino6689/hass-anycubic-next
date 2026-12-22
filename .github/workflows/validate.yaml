@@ -1,0 +1,58 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  hassfest:
+    name: Hassfest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: home-assistant/actions/hassfest@master
+
+  translations:
+    # Hassfest checks only en.json of a custom integration. This runs its
+    # translation schema over every language, each in a copy of the
+    # integration as that copy's en.json (D45).
+    name: Hassfest translation schema, every language
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements_test.txt
+      - run: pip install -r requirements_test.txt
+      - name: Fetch hassfest for the installed Home Assistant
+        run: |
+          version=$(python -c "from homeassistant.const import __version__; print(__version__)")
+          git clone --quiet --depth 1 --branch "$version" --filter=blob:none --sparse \
+            https://github.com/home-assistant/core.git "$RUNNER_TEMP/core"
+          git -C "$RUNNER_TEMP/core" sparse-checkout set script
+      - name: Validate each language
+        run: |
+          for file in custom_components/anycubic_cloud/translations/*.json; do
+            language=$(basename "$file" .json)
+            copy="$RUNNER_TEMP/$language/anycubic_cloud"
+            mkdir -p "$RUNNER_TEMP/$language"
+            cp -R custom_components/anycubic_cloud "$copy"
+            cp "$file" "$copy/translations/en.json"
+            echo "::group::$language"
+            (cd "$RUNNER_TEMP/core" && python -m script.hassfest --integration-path "$copy" -p translations)
+            echo "::endgroup::"
+          done
+
+  hacs:
+    name: HACS
+    runs-on: ubuntu-latest
+    steps:
+      - uses: hacs/action@main
+        with:
+          category: integration
