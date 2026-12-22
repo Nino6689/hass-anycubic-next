@@ -1,7 +1,10 @@
 // Value formatting (FRONTEND.md §4.1). Every formatter returns an em dash for
-// "no value" and never NaN, an empty string or an exception.
+// "no value" and never NaN, an empty string or an exception. Numbers are
+// written in the user's number format through `./number` (D47); `locale` is
+// `numberLocale(hass)`, or a language code, and English when left out.
 
 import type { TemperatureUnit } from "./config";
+import { formatCurrency, formatNumber, type NumberLocaleInput } from "./number";
 
 export const NO_VALUE = "—";
 
@@ -17,10 +20,11 @@ export function formatTemperature(
   fromUnit: string | undefined,
   to: TemperatureUnit,
   round: boolean,
+  locale?: NumberLocaleInput,
 ): string {
   if (value === undefined || !Number.isFinite(value)) return NO_VALUE;
   const v = convertTemperature(value, fromUnit, to);
-  return `${round ? Math.round(v) : v.toFixed(2)}°${to}`;
+  return `${round ? formatNumber(Math.round(v), locale) : formatNumber(v, locale, 2)}°${to}`;
 }
 
 /**
@@ -43,7 +47,7 @@ export function parseDurationSeconds(state: string | undefined | null): number |
  * Two most significant units of d/h/m/s. With `round`, seconds round up to the
  * next minute and are never shown. A zero second unit is left out.
  */
-export function formatDuration(seconds: number | undefined, round: boolean): string {
+export function formatDuration(seconds: number | undefined, round: boolean, locale?: NumberLocaleInput): string {
   if (seconds === undefined || !Number.isFinite(seconds)) return NO_VALUE;
   let total = Math.max(0, seconds);
   total = round ? Math.ceil(total / 60) * 60 : Math.floor(total);
@@ -51,12 +55,13 @@ export function formatDuration(seconds: number | undefined, round: boolean): str
   const h = Math.floor((total % 86400) / 3600);
   const m = Math.floor((total % 3600) / 60);
   const s = total % 60;
-  const pair = (a: number, ua: string, b: number, ub: string) => (b > 0 ? `${a}${ua} ${b}${ub}` : `${a}${ua}`);
+  const n = (x: number) => formatNumber(x, locale);
+  const pair = (a: number, ua: string, b: number, ub: string) => (b > 0 ? `${n(a)}${ua} ${n(b)}${ub}` : `${n(a)}${ua}`);
   if (d > 0) return pair(d, "d", h, "h");
   if (h > 0) return pair(h, "h", m, "m");
-  if (round) return `${m}m`;
+  if (round) return `${n(m)}m`;
   if (m > 0) return pair(m, "m", s, "s");
-  return `${s}s`;
+  return `${n(s)}s`;
 }
 
 /** A local clock time: `HH:mm` or `h:mm am/pm`, with seconds when not rounding. */
@@ -113,24 +118,32 @@ export function computeEta(
   return new Date(now + Math.max(0, remainingSeconds) * 1000);
 }
 
-export function formatMoney(value: number | undefined, language: string, currency: string | undefined): string {
+/**
+ * Money: Intl's currency format with the configured currency, else two
+ * decimals; both in the user's number format (D47).
+ */
+export function formatMoney(value: number | undefined, locale: NumberLocaleInput, currency: string | undefined): string {
   if (value === undefined || !Number.isFinite(value)) return NO_VALUE;
-  if (!currency) return value.toFixed(2);
-  try {
-    return new Intl.NumberFormat(language || "en", { style: "currency", currency }).format(value);
-  } catch {
-    return `${value.toFixed(2)} ${currency}`;
-  }
+  return formatCurrency(value, locale, currency);
 }
 
-export function formatGrams(value: number | undefined): string {
+export function formatGrams(value: number | undefined, locale?: NumberLocaleInput): string {
   if (value === undefined || !Number.isFinite(value)) return NO_VALUE;
-  return `${Math.round(value)} g`;
+  return `${formatNumber(Math.round(value), locale)} g`;
 }
 
-export function formatPercent(value: number | undefined, decimals: number): string {
+export function formatPercent(value: number | undefined, decimals: number, locale?: NumberLocaleInput): string {
   if (value === undefined || !Number.isFinite(value)) return NO_VALUE;
-  return `${value.toFixed(decimals)}%`;
+  return `${formatNumber(value, locale, decimals)}%`;
+}
+
+/**
+ * The print progress beside the bar: whole percent with `round`, else up to
+ * two decimals with trailing zeros dropped (`45.5%`, `12%`).
+ */
+export function formatProgress(value: number | undefined, round: boolean, locale?: NumberLocaleInput): string {
+  if (value === undefined || !Number.isFinite(value)) return NO_VALUE;
+  return round ? `${formatNumber(Math.round(value), locale)}%` : `${formatNumber(value, locale, 2, 0)}%`;
 }
 
 export function clampPercent(value: number): number {

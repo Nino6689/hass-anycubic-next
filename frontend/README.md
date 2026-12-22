@@ -32,7 +32,7 @@ always names the files it ships.
 
 ## The Python package (`python/`)
 
-`anycubic-cloud-frontend` `1.0.0b6` (not published). The integration uses:
+`anycubic-cloud-frontend` `1.0.0b7` (not published). The integration uses:
 
 ```python
 import anycubic_cloud_frontend as fe
@@ -62,7 +62,7 @@ missing. The ETA adds a short weekday when the job ends on another day.
 
 | Path | Contents |
 |---|---|
-| `src/lib/` | pure logic: config keys and defaults, entity resolution, state, formatting, colours, ACE data, artwork body choice, actions, YAML |
+| `src/lib/` | pure logic: config keys and defaults, entity resolution, state, formatting (every number in the user's number format, `number.ts`), colours, ACE data, artwork body choice, actions, YAML |
 | `src/localize/` | strings (`en.json`, `de`, `es`, `fr`, `nl`, `zh-Hans`; a missing key falls back to the base language, then English) |
 | `src/card/` | the card, hero, artwork, camera view, dialogs and editor |
 | `src/panel/` | the panel shell, main, file and print pages |

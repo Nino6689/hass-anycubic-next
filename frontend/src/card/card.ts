@@ -36,9 +36,11 @@ import {
   formatGrams,
   formatMoney,
   formatPercent,
+  formatProgress,
   formatTemperature,
   parseDurationSeconds,
 } from "../lib/format";
+import { formatGiven, formatNumber, numberLocale, type NumberLocale } from "../lib/number";
 import { isPaused, isPrinting, isRunning, printState, stateSource, statusCategory, statusStat } from "../lib/state";
 import { entityStateWord, localize } from "../localize";
 import { icon } from "../ui/icon";
@@ -143,6 +145,11 @@ export class AnycubicCard extends LitElement {
     return localize(this.hass?.language, key, vars);
   }
 
+  /** The user's number format (D47). */
+  private get loc(): NumberLocale {
+    return numberLocale(this.hass);
+  }
+
   private async act(id: string, work: () => Promise<void>): Promise<void> {
     if (this.pending.has(id)) return;
     this.pending = new Set(this.pending).add(id);
@@ -180,12 +187,18 @@ export class AnycubicCard extends LitElement {
   private temp(key: string): string {
     const e = this.printer.entity(key);
     const unit = e?.attributes.unit_of_measurement;
-    return formatTemperature(this.printer.num(key), unit, this.config.temperatureUnit, this.config.round);
+    return formatTemperature(this.printer.num(key), unit, this.config.temperatureUnit, this.config.round, this.loc);
   }
 
   private plain(key: string, suffix = ""): string {
     const v = this.printer.value(key);
     return v === undefined ? NO_VALUE : `${v}${suffix}`;
+  }
+
+  /** A numeric state as the entity gives it, in the user's number format (D47). */
+  private numeric(key: string, suffix = ""): string {
+    const v = this.printer.value(key);
+    return v === undefined ? NO_VALUE : `${formatGiven(v, this.loc)}${suffix}`;
   }
 
   // ---- stats -------------------------------------------------------------
@@ -210,15 +223,15 @@ export class AnycubicCard extends LitElement {
       case "Project":
         return this.plain("job_name");
       case "Layer":
-        return this.plain("job_current_layer");
+        return this.numeric("job_current_layer");
       case "ETA": {
         const eta = computeEta(p.value("job_eta"), this.ticking("job_time_remaining", -1));
         return formatEta(eta, c.use_24hr, c.round, lang);
       }
       case "Elapsed":
-        return formatDuration(this.ticking("job_time_elapsed", 1), c.round);
+        return formatDuration(this.ticking("job_time_elapsed", 1), c.round, this.loc);
       case "Remaining":
-        return formatDuration(this.ticking("job_time_remaining", -1), c.round);
+        return formatDuration(this.ticking("job_time_remaining", -1), c.round, this.loc);
       case "Hotend":
         return this.temp("curr_nozzle_temp");
       case "Bed":
@@ -234,7 +247,7 @@ export class AnycubicCard extends LitElement {
         return hit?.description ?? p.value("job_speed_mode") ?? this.t("common.messages.unknown");
       }
       case "Fan Speed":
-        return this.plain("fan_speed_pct", "%");
+        return this.numeric("fan_speed_pct", "%");
       case "Dry Status": {
         const on = p.isOn("dry_status_is_drying");
         return on === undefined ? NO_VALUE : this.t(on ? "common.values.drying" : "common.values.not_drying");
@@ -245,26 +258,26 @@ export class AnycubicCard extends LitElement {
         const pct = dryingElapsedPercent(rem, p.num("dry_status_total_duration"));
         if (rem === undefined) return NO_VALUE;
         return html`<span class="dry-time">
-          <span>${Math.round(rem)} ${this.t("common.values.minutes")}</span>
+          <span>${formatNumber(Math.round(rem), this.loc)} ${this.t("common.values.minutes")}</span>
           ${pct === undefined ? nothing : html`<span class="bar small"><span style="width:${pct}%"></span></span>`}
         </span>`;
       }
       case "On Time":
-        return this.plain("job_on_time", " s");
+        return this.numeric("job_on_time", " s");
       case "Off Time":
-        return this.plain("job_off_time", " s");
+        return this.numeric("job_off_time", " s");
       case "Bottom Time":
-        return this.plain("job_bottom_time", " s");
+        return this.numeric("job_bottom_time", " s");
       case "Model Height":
-        return this.plain("job_model_height", " mm");
+        return this.numeric("job_model_height", " mm");
       case "Bottom Layers":
-        return this.plain("job_bottom_layers", ` ${this.t("common.values.layers")}`);
+        return this.numeric("job_bottom_layers", ` ${this.t("common.values.layers")}`);
       case "Z Up Height":
-        return this.plain("job_z_up_height", " mm");
+        return this.numeric("job_z_up_height", " mm");
       case "Z Up Speed":
-        return this.plain("job_z_up_speed");
+        return this.numeric("job_z_up_speed");
       case "Z Down Speed":
-        return this.plain("job_z_down_speed");
+        return this.numeric("job_z_down_speed");
       default:
         return NO_VALUE;
     }
@@ -288,9 +301,11 @@ export class AnycubicCard extends LitElement {
     const raw = p.num("job_progress");
     if (raw === undefined || raw < 0) return nothing;
     const pct = clampPercent(raw);
-    const shown = this.config.round ? `${Math.round(pct)}%` : `${Number(pct.toFixed(2))}%`;
-    const cur = p.value("job_current_layer");
-    const total = p.value("job_total_layers");
+    const shown = formatProgress(pct, this.config.round, this.loc);
+    const curRaw = p.value("job_current_layer");
+    const totalRaw = p.value("job_total_layers");
+    const cur = curRaw === undefined ? undefined : formatGiven(curRaw, this.loc);
+    const total = totalRaw === undefined ? undefined : formatGiven(totalRaw, this.loc);
     return html`<div class="progress">
       <div class="progress-line">
         <span class="pct">${shown}</span>
@@ -494,16 +509,16 @@ export class AnycubicCard extends LitElement {
 
   private renderInsights() {
     const p = this.printer;
-    const lang = this.hass?.language ?? "en";
+    const loc = this.loc;
     const cur = this.hass?.config?.currency;
     const rows: [string, string][] = [];
     const money = (k: string) => {
       const v = p.num(k);
-      if (v !== undefined) rows.push([k, formatMoney(v, lang, cur)]);
+      if (v !== undefined) rows.push([k, formatMoney(v, loc, cur)]);
     };
     const grams = (k: string) => {
       const v = p.num(k);
-      if (v !== undefined) rows.push([k, formatGrams(v)]);
+      if (v !== undefined) rows.push([k, formatGrams(v, loc)]);
     };
     money("job_cost");
     money("last_job_cost");
@@ -511,7 +526,7 @@ export class AnycubicCard extends LitElement {
     grams("job_filament_required");
     grams("job_filament_shortfall");
     const wear = p.num("nozzle_wear_percent");
-    if (wear !== undefined) rows.push(["nozzle_wear_percent", formatPercent(wear, 1)]);
+    if (wear !== undefined) rows.push(["nozzle_wear_percent", formatPercent(wear, 1, loc)]);
     grams("spool_inventory_remaining");
     const short = p.isOn("job_filament_insufficient") === true;
     return html`${short ? html`<p class="warn">${icon(mdiAlert, 18)} ${this.t("card.insights.insufficient")}</p>` : nothing}
