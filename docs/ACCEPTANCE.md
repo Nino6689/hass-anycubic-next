@@ -1774,3 +1774,18 @@ changed TypeScript with the 2.x card's source. Eight mutations of the frontend. 
   (a test, or a lint rule, that fails if one is added). The card's existing tests keep passing, adjusted only where they
   pinned an English-format string under another language.
 
+### M1 acceptance — 2026-12-22, `clean/m1` @ `7c37444`
+
+**Method.** A clean `npm ci` of the branch's `frontend/` on Node 26.15, `npm audit`, the unit tests and the build; the bundles
+compared with Beta 13's. The diff read for scope; CI.
+
+- `npm audit`: 0 vulnerabilities (17 before; Dependabot counted 21 alerts).
+- 124 unit tests pass, the same tests as before.
+- **The bundles are byte for byte Beta 13's** (`anycubic-card.js` and `entrypoint.5fe7dd69.js`, same SHA-256): nothing a user
+  runs changes.
+- Scope: only `frontend/package.json`, `frontend/package-lock.json` and the docs. M1-Q1–Q3 answered and done (`2c7a629`):
+  the true Node range in `engines`, `vite` listed, `typescript-eslint` at `^8.76.0`.
+- CI: all 8 checks pass.
+
+**Result: M1 accepted.** Merged next #29. It ships with Beta 14.
+
