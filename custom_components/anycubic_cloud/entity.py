@@ -13,7 +13,6 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
 from homeassistant.helpers.entity import EntityDescription
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
-from homeassistant.util import slugify
 
 from .const import DOMAIN, FEEDER_MODEL, FEEDER_NAME_SUFFIX, MANUFACTURER
 from .coordinator import AnycubicCoordinator, AnycubicRuntime
@@ -21,14 +20,8 @@ from .identity import ace_identifier, printer_identifier
 from .model import MATERIAL_FILAMENT, MATERIAL_RESIN
 
 if TYPE_CHECKING:
-    import asyncio
-
-    from homeassistant.core import HomeAssistant
     from homeassistant.helpers.entity import Entity
-    from homeassistant.helpers.entity_platform import (
-        AddConfigEntryEntitiesCallback,
-        EntityPlatform,
-    )
+    from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
     from .model import Printer
 
@@ -191,34 +184,6 @@ class AnycubicEntity(CoordinatorEntity[AnycubicCoordinator]):
         # English names are COMPAT's "Name (en)" (DECISIONS round 2, Q9.1).
         self._attr_translation_key = description.key
         self._attr_device_info = device_info(coordinator, description.device)
-
-    def add_to_platform_start(
-        self,
-        hass: HomeAssistant,
-        platform: EntityPlatform,
-        parallel_updates: asyncio.Semaphore | None,
-    ) -> None:
-        """Suggest the entity id a new entity of a one-box Kobra X's box has
-        had: only the device's name changed (Beta 15, D48)."""
-        super().add_to_platform_start(hass, platform, parallel_updates)
-        if not self.entity_id and (object_id := self._kept_object_id()):
-            self.entity_id = f"{platform.domain}.{object_id}"
-
-    def _kept_object_id(self) -> str | None:
-        """For the only box of a Kobra X, now named its feeder (D48), the
-        object id its entities were given before: from ``<printer> <model>``.
-        A registered entity keeps its own whatever is suggested."""
-        printer = self.printer
-        if (
-            self.entity_description.device is not Device.ACE1
-            or not printer.names_feeder_box
-            or printer.has_feeder_box
-        ):
-            return None
-        name = self.suggested_object_id
-        if not name:
-            return None
-        return slugify(f"{printer.identity.name} {printer.ace_model(0)} {name}")
 
     @property
     def printer(self) -> Printer:

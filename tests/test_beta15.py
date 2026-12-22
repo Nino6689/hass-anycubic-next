@@ -43,8 +43,9 @@ KOBRA_X = 20030
 NAME = "Kobra X"
 X = "kobra_x"
 """The printer's entity id prefix."""
-ACE = f"{X}_ace_2_pro"
-"""The #64 box's entity id prefix: as a new install has had it (B15-Q1)."""
+ACE = f"{X}_feeder"
+"""The #64 box's entity id prefix on a new install: from its device's name,
+``<printer> Feeder`` (B15-Q1)."""
 PLA_PLUS = "PLA+"
 COLOURS = ([255, 255, 255], [20, 20, 20], [200, 30, 30], [30, 60, 200])
 """The four reels' colours (made up; the report gives none)."""
@@ -186,8 +187,9 @@ async def test_d48_the_64_box_is_the_first_ace(
 async def test_d48_the_64_device_is_the_feeder(
     hass: HomeAssistant, cloud: FakeCloud
 ) -> None:
-    """Its device is ``<printer> Feeder``, model ``Built-in feeder``; the
-    identifier and the new entity ids are as before."""
+    """Its device is ``<printer> Feeder``, model ``Built-in feeder``, with the
+    same identifier; a new install's entity ids follow that name, as 2.x's
+    and a two-box Kobra X's do (B15-Q1)."""
     cloud.printers[PID] = kobra_x_64()
     entry = await _cloud(hass)
     device = find_device(hass, f"{cp.USER_ID}-{PID}-ace0")
@@ -195,12 +197,13 @@ async def test_d48_the_64_device_is_the_feeder(
     assert device.name == f"{NAME} Feeder"
     assert device.model == "Built-in feeder"
     assert find_device(hass, f"{cp.USER_ID}-{PID}-ace1") is None
-    # Entity ids: what a new install had before D48, from "<printer> <model>".
+    # Entity ids of a new install: from "<printer> Feeder".
     assert _entity(hass, entry, "ace_loaded_slot") == f"sensor.{ACE}_ace_loaded_slot"
     assert _entity(hass, entry, "ace_slot_4") == f"sensor.{ACE}_ace_slot_4"
     assert _attrs(hass, f"sensor.{ACE}_ace_spools")["friendly_name"] == (
         f"{NAME} Feeder ACE Spools"
     )
+    assert hass.states.get(f"sensor.{X}_ace_2_pro_ace_spools") is None
     # The printer's own entities are untouched.
     assert _entity(hass, entry, "job_filament_required") == (
         f"sensor.{X}_job_filament_required"
@@ -210,7 +213,8 @@ async def test_d48_the_64_device_is_the_feeder(
 async def test_d48_a_registered_entity_id_is_kept(
     hass: HomeAssistant, cloud: FakeCloud
 ) -> None:
-    """An install upgraded from 2.x keeps the entity id it has."""
+    """An upgraded install keeps the entity id it has: here the one a new
+    install of beta 14 was given, from ``<printer> <model>``."""
     cloud.printers[PID] = kobra_x_64()
     entry = account_entry(options={**account_entry().options, "mqtt_connect_mode": 4})
     entry.add_to_hass(hass)
@@ -219,11 +223,16 @@ async def test_d48_a_registered_entity_id_is_kept(
         DOMAIN,
         f"{payloads.MAC_UID}-ace_spools",
         config_entry=entry,
-        suggested_object_id=f"{X}_feeder_ace_spools",
+        suggested_object_id=f"{X}_ace_2_pro_ace_spools",
     )
     await setup_entry(hass, entry)
-    assert _entity(hass, entry, "ace_spools") == f"sensor.{X}_feeder_ace_spools"
-    assert _state(hass, f"sensor.{X}_feeder_ace_spools") == "active"
+    assert _entity(hass, entry, "ace_spools") == f"sensor.{X}_ace_2_pro_ace_spools"
+    assert _state(hass, f"sensor.{X}_ace_2_pro_ace_spools") == "active"
+    assert _attrs(hass, f"sensor.{X}_ace_2_pro_ace_spools")["friendly_name"] == (
+        f"{NAME} Feeder ACE Spools"
+    )
+    # Its other entities, new to the registry, follow the device's name.
+    assert _entity(hass, entry, "ace_loaded_slot") == f"sensor.{ACE}_ace_loaded_slot"
 
 
 async def test_d48_the_64_forecast_and_charge(
