@@ -618,7 +618,12 @@ Node 22.12 or later (`^22.12.0 || ^24.0.0 || >=26.0.0`), and
 build tools ask for no more than Node 20 (not tried on 20 here). **Interim choice:** `engines` unchanged, since M1 changes
 only the two ranges and the lockfile, and `engines` doesn't reach the shipped
 bundles or the Python package. Should `engines` say `>=22.12` so that a
-contributor on Node 20 is warned before `npm test` fails?
+contributor on Node 20 is warned before `npm test` fails? The lockfile's
+narrowest ranges: vitest 5.1.2 `^22.12.0 || ^24.0.0 || >=26.0.0` (no 23 or
+25), and `eslint-visitor-keys` 5.0.1 under `@typescript-eslint/visitor-keys`
+`^20.19.0 || ^22.13.0 || >=24` (already so before M1), so together
+`^22.13.0 || ^24.0.0 || >=26.0.0`, as the automated review on PR #29
+suggests.
 
 **M1-Q2. M1: vite is not listed.** vitest 5 no longer depends on vite; vite
 is its required peer, and npm installs it (8.4.4, in the lockfile) without
