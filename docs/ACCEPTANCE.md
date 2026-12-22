@@ -1692,3 +1692,21 @@ changed TypeScript with the 2.x card's source. Eight mutations of the frontend. 
 
 **Result: Beta 13 accepted.** Merged next #26 (`2ea350c`).
 
+## Maintenance — the frontend's development dependencies (M1)
+
+### M1. No known vulnerability in the frontend's build and test tools
+- **Source.** GitHub's Dependabot reports 21 open alerts, all in `frontend/package-lock.json` and all in development
+  dependencies (build, lint and test tools): vite, vitest, @vitest/mocker, tinypool, cross-spawn, terser,
+  serialize-javascript (through @rollup/plugin-terser), minimatch, source-map-js and typescript-eslint. The shipped card
+  bundle's only runtime dependencies, `lit` and `@mdi/js`, have none. `npm audit` fixes most within the present ranges;
+  vitest (to 5) and @rollup/plugin-terser (to 1.1) need a major version.
+- **Expected:**
+  - `npm audit` in `frontend/` reports no vulnerability, and after the PR is merged Dependabot shows no open alert for
+    this repository.
+  - Only `frontend/package.json` and `frontend/package-lock.json` change, plus whatever configuration or test code the
+    new major versions require; no source in `frontend/src/` changes behaviour, and no translation changes.
+  - The built card and panel are unchanged in behaviour: lint, type-check, every unit test and the build pass, and the
+    bundles' runtime dependencies stay `lit` and `@mdi/js` at their present versions unless a fix needs otherwise.
+  - The frontend's version is not raised for this (no user-visible change); it ships with the next beta.
+- Tests: the existing suite, unchanged in what it checks; any test touched for the new vitest says why in its commit.
+
