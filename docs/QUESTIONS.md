@@ -603,3 +603,36 @@ in its option labels ("预设 1 时长（分钟）"). °C and % stay everywhere.
 "分钟" right, or should Chinese keep "min" too?
 
 **Answered (PR #26): "分钟" in zh-Hans is right.** Closed.
+
+## Maintenance M1 (implementation team, 2026-12-22)
+
+Interim choices are in place in `frontend/package.json` and `package-lock.json`
+(hass-anycubic-next@8ec21b4); none changes the bundles, which build byte for
+byte as before.
+
+**M1-Q1. M1: the Node version the frontend's tools need.** vitest 5 needs
+Node 22.12 or later (`^22.12.0 || ^24.0.0 || >=26.0.0`), and
+@rollup/plugin-terser 1.x Node 20. `frontend/package.json` still says
+`"engines": { "node": ">=20" }`; CI's `frontend.yaml` uses Node 22 (today's
+22.x, so it is met), and only the tests need 22.12: the lint, type-check and
+build tools ask for no more than Node 20 (not tried on 20 here). **Interim choice:** `engines` unchanged, since M1 changes
+only the two ranges and the lockfile, and `engines` doesn't reach the shipped
+bundles or the Python package. Should `engines` say `>=22.12` so that a
+contributor on Node 20 is warned before `npm test` fails?
+
+**M1-Q2. M1: vite is not listed.** vitest 5 no longer depends on vite; vite
+is its required peer, and npm installs it (8.4.4, in the lockfile) without
+an entry in `devDependencies`. Nothing in this repository imports vite
+itself (`vitest.config.ts` imports `vitest/config`). **Interim choice:** not
+listed, so `vitest` alone decides the vite range. Should `devDependencies`
+name `vite` (for example `^8.4.4`), so that the version is chosen here
+rather than by npm's peer resolution (Yarn and pnpm without auto-installed
+peers would otherwise not install it)?
+
+**M1-Q3. M1: ranges whose floor is still a vulnerable version.**
+`npm audit fix` moved `typescript-eslint` in the lockfile from 8.70.1 to
+8.76.0 but left `package.json`'s `^8.70.1`; the lockfile is what `npm ci`
+and Dependabot read, so the audit is clean. **Interim choice:** the range is
+unchanged, as `npm audit fix` leaves it. Should the ranges' floors be raised
+to the fixed versions (`typescript-eslint` `^8.76.0`), so that an install
+without the lockfile can't pick a vulnerable one?

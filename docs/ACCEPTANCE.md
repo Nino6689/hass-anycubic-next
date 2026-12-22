@@ -1703,12 +1703,40 @@ changed TypeScript with the 2.x card's source. Eight mutations of the frontend. 
 - **Expected:**
   - `npm audit` in `frontend/` reports no vulnerability, and after the PR is merged Dependabot shows no open alert for
     this repository.
+    **Fixed in hass-anycubic-next@8ec21b4** — `npm audit` in `frontend/` reported 17 vulnerabilities (4 critical, 2 high, 11
+    moderate: vite, vitest, @vitest/mocker, tinypool, cross-spawn, terser, serialize-javascript, @rollup/plugin-terser,
+    minimatch, semver, source-map-js and typescript-eslint with its five packages) and now reports 0. `npm audit fix` made the
+    in-range fixes in the lockfile (cross-spawn 7.0.6 → 7.1.2, source-map-js 1.2.1 → 1.3.0, terser 5.51.2 → 5.51.4, semver
+    7.8.5 → 7.8.6, minimatch 10.2.6 → 11.0.19 under typescript-estree, typescript-eslint 8.70.1 → 8.76.0, vite out of
+    7.0.0–7.3.7); `package.json` raises `vitest` `^3.2.7` → `^5.1.2` (tinypool and @vitest/mocker with it; vite is now a
+    required peer of vitest, which npm installs: 7.3.6 → 8.4.4) and `@rollup/plugin-terser` `^0.4.4` → `^1.1.0`
+    (serialize-javascript 6.0.2 → 7.1.5). Dependabot's alerts close when this is on `main`; to check after the merge.
   - Only `frontend/package.json` and `frontend/package-lock.json` change, plus whatever configuration or test code the
     new major versions require; no source in `frontend/src/` changes behaviour, and no translation changes.
+    **Holds (hass-anycubic-next@8ec21b4)** — the commit changes `frontend/package.json` (the two ranges) and
+    `frontend/package-lock.json` only. The new majors needed no change to `vitest.config.ts`, `rollup.config.mjs` or any
+    test: vitest 4's and 5's breaking changes (pools and tinypool, workspace, default `exclude`, mocks, `clearMocks`,
+    browser mode, benchmarks, removed entry points) don't touch what this suite uses (`describe`, `it`, `expect`,
+    `beforeEach`/`afterEach`, fake timers and `setSystemTime`, `test.include`, `environment: "node"`, `define`), and
+    @rollup/plugin-terser 1.0 only raised serialize-javascript to 7 and Node to 20, with the same options. Nothing in
+    `frontend/src/` or `languages/` changed.
   - The built card and panel are unchanged in behaviour: lint, type-check, every unit test and the build pass, and the
     bundles' runtime dependencies stay `lit` and `@mdi/js` at their present versions unless a fix needs otherwise.
+    **Holds (hass-anycubic-next@8ec21b4)** — `npm ci`, `npm audit` (0), `npm run lint`, `npm run typecheck`, `npm test` and
+    `npm run build` pass, then the wheel built and `test_package.py` (3) passed, as `frontend.yaml` runs them. vitest: 124
+    passed before (3.2.7) and 124 after (5.1.2), the same tests by file and name. `dist/anycubic-card.js` (148 752 bytes,
+    hash `b60a9258`) and `dist/entrypoint.5fe7dd69.js` (161 636 bytes) are byte for byte the same as before: size difference
+    0. All 1 398 strings of `frontend/src/localize/languages/*.json` (233 in each of the six) are in the card bundle, and in
+    the panel bundle, before and after. `lit` 3.3.3 and `@mdi/js` 7.4.47, and every runtime entry of the lockfile
+    (`lit-element` 4.2.2, `lit-html` 3.3.3, `@lit/reactive-element` 2.1.2, `@lit-labs/ssr-dom-shim` 1.6.0,
+    `@types/trusted-types` 2.0.7), are unchanged.
   - The frontend's version is not raised for this (no user-visible change); it ships with the next beta.
+    **Holds (hass-anycubic-next@8ec21b4)** — `frontend/package.json` and `package-lock.json` stay `1.0.0-beta.6`, and
+    `python/pyproject.toml` `1.0.0b6`; `build.json` is unchanged.
 - Tests: the existing suite, unchanged in what it checks; any test touched for the new vitest says why in its commit.
+
+  **No test touched (hass-anycubic-next@8ec21b4).** vitest 124 passed on 3.2.7 and on 5.1.2. Run locally on Node 26.15 and npm
+  12.2; CI runs Node 22, which vitest 5 needs at 22.12 or later (QUESTIONS M1-Q1).
 
 ## Beta 14 — numbers in the user's number format (D47)
 
