@@ -1903,7 +1903,7 @@ mutations of the formatter. The changed TypeScript compared with the 2.x card's 
     the printer and the cloud give it. Any id is valid: `-1`, `0`, `1`, a number not yet seen, or none. An id never decides
     which entities a box feeds. With one box whose id is `-1`, every `ace_…` entity shows that box exactly as a box with id 0
     would.
-    **Fixed in hass-anycubic-next@bcc9480** — `Printer.ace_box` is the box at that place in `state.ace_boxes` (it was the box whose `id` equals the
+    **Fixed in hass-anycubic-next@28f38ab** — `Printer.ace_box` is the box at that place in `state.ace_boxes` (it was the box whose `id` equals the
     place, else that place only for a box without an id). Tests `test_d48_the_64_box_is_the_first_ace`,
     `test_d48_two_boxes_minus_1_and_0_feed_their_entities`, `test_d48_two_boxes_minus_1_and_0_map_by_place`.
   - A report or record that names a box by id (a pushed `multiColorBox` report, a drying report, a polled record or
@@ -1912,7 +1912,7 @@ mutations of the formatter. The changed TypeScript compared with the 2.x card's 
     lookup uses the same position: state, slots, the cloud's slot records, drying, firmware and its progress, the
     remembered feeding slot, the loaded-slot fallback (B15, D43, first ACE only), the forecast and the ledger. So the first
     box's firmware and drying entities show the first box whatever its id.
-    **Fixed in hass-anycubic-next@bcc9480** — one lookup for what names a box by id, `model.place_of_id` (`Printer.box_place`): the one known
+    **Fixed in hass-anycubic-next@28f38ab** — one lookup for what names a box by id, `model.place_of_id` (`Printer.box_place`): the one known
     box carrying that id, else the place the report or record gives. Pushed `multiColorBox` reports are merged by
     `anycubic-lan`'s `PrinterState.apply` by id, as before. `_merged_units` (the record and the printer-list row)
     merges both the boxes and the cloud's unit list by id, and by place where ids cannot tell (none, or shared);
@@ -1931,7 +1931,7 @@ mutations of the formatter. The changed TypeScript compared with the 2.x card's 
     firmware topic's box number is read as a place (QUESTIONS B15-Q2); boxes without ids: B15-Q3.
   - Orders are unchanged: drying, stop drying, feed, retract, auto-refill and slot settings name the box by its **position**
     (0 for the first ACE, 1 for the second), as they do today and as 2.x did. The services' `box_id` field is unchanged.
-    **Already holds, kept by the fix** (hass-anycubic-next@bcc9480) — orders take the place; tests
+    **Already holds, kept by the fix** (hass-anycubic-next@28f38ab) — orders take the place; tests
     `test_d48_orders_name_the_first_box_0` (cloud: drying start and stop, retract by button and by the
     `multi_color_box_filament_retract` action, auto-refill; and the ACE firmware order in
     `test_d48_the_64_firmware_progress`), `test_d48_lan_orders_name_the_first_box_0` (LAN: stop drying,
@@ -1942,17 +1942,19 @@ mutations of the formatter. The changed TypeScript compared with the 2.x card's 
     not. How filament changes are matched to a box and slot does **not** change for a one-box Kobra X: D4's untagged
     `channel_no` still names a slot of its only box. The D30 rules for a feed step's box still apply only with more than one
     box.
-    **Fixed in hass-anycubic-next@bcc9480** — `device_fields` names the first box `<printer> Feeder` / `Built-in feeder` on every Kobra X
+    **Fixed in hass-anycubic-next@28f38ab** — `device_fields` names the first box `<printer> Feeder` / `Built-in feeder` on every Kobra X
     (`Printer.names_feeder_box`); `box_and_slot_for_feed` still uses `has_feeder_box` (more than one box), so a
-    one-box Kobra X matches feeds as before. A new entity of a one-box Kobra X's box is given the entity id it had
-    before, from `<printer> <model>` (`AnycubicEntity.add_to_platform_start`); a registered one keeps its own
-    (QUESTIONS B15-Q1). Tests `test_d48_the_64_device_is_the_feeder`, `test_d48_a_registered_entity_id_is_kept`,
+    one-box Kobra X matches feeds as before. A new install's entity ids follow the device's name (`…_feeder_…`, as
+    2.x and a two-box Kobra X); a registered entity keeps its own (QUESTIONS B15-Q1, answered). The three one-box
+    Kobra X tests in `tests/test_beta3.py` read their box's entities by those ids now (approved with B15-Q1; nothing
+    else in them changed). Tests `test_d48_the_64_device_is_the_feeder`, `test_d48_a_registered_entity_id_is_kept`,
     `test_d48_lan_orders_name_the_first_box_0`, `test_d48_one_box_kobra_x_untagged_channel_marks_its_slot`;
     `test_d30_feeder_and_ace_devices` passes unchanged.
   - Nothing else changes: other printers' boxes, which all report ids 0 and 1 in list order today, map as before. The
     ledger keeps its format (COMPAT).
-    **Already holds** — every existing test passes unchanged (640 before this beta, 659 with
-    `tests/test_beta15.py`); the ledger's format is untouched.
+    **Already holds** — every existing test passes (640 before this beta, 659 with `tests/test_beta15.py`),
+    unchanged but for the entity id strings of the three one-box Kobra X tests in `tests/test_beta3.py`, which
+    follow the device's new name (B15-Q1); the ledger's format is untouched.
 - **Tests:**
   - A Kobra X with the #64 box (one box, `id: -1`, model 40002, four PLA+ slots in status 5, `loaded_slot` 3):
     - `ace_spools` reads `active`, with four entries in `spool_info` and `box_info.box_id` `-1`;
@@ -1968,7 +1970,7 @@ mutations of the formatter. The changed TypeScript compared with the 2.x card's 
   - Two boxes with ids `0` and `1` (Kobra S1, Kobra 3 with two ACE Pro units): every existing test passes unchanged.
   - A one-box Kobra X whose untagged `channel_no` 3 progress update still marks slot 3 (D4).
   - Drying, retract and auto-refill on the first box of the #64 printer send box 0.
-  **Fixed in hass-anycubic-next@bcc9480** — every case is in `tests/test_beta15.py`:
+  **Fixed in hass-anycubic-next@28f38ab** — every case is in `tests/test_beta15.py`:
   - the #64 box: `test_d48_the_64_box_is_the_first_ace` (`ace_spools` active, four `spool_info` entries,
     `box_info.box_id` −1, `ace_loaded_slot` 4, the four slots PLA+ in their colours and with their cloud colour
     groups, the drying and firmware entities), `test_d48_the_64_forecast_and_charge` (polls at 60 % and 66 %: the
@@ -1985,4 +1987,4 @@ mutations of the formatter. The changed TypeScript compared with the 2.x card's 
   - orders: `test_d48_orders_name_the_first_box_0`, `test_d48_lan_orders_name_the_first_box_0`.
   Each fails on `main` at `04428ac` except `test_d48_charged_exactly_as_a_box_with_id_0[0]`, the control.
 - The integration's version is raised to `3.0.0b15`. No frontend change is needed: the card reads the same entities.
-  **Fixed in hass-anycubic-next@bcc9480** — manifest and `README.md` `3.0.0b15`; no dependency version changed; no frontend change.
+  **Fixed in hass-anycubic-next@28f38ab** — manifest and `README.md` `3.0.0b15`; no dependency version changed; no frontend change.
