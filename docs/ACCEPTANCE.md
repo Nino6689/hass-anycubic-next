@@ -1827,7 +1827,9 @@ changed TypeScript with the 2.x card's source. Eight mutations of the frontend. 
   locale the helpers write English (a value of 1000 or more is now grouped there too, `1,234 g`, as the setting says).
   Run locally on Node 26.15 and npm 12.2 in `frontend/`: `npm ci`, `npm run lint`, `npm run typecheck`, `npm test`,
   `npm run build`, then the wheel built and `test_package.py` (3) passed; Ruff, Mypy (strict) and pytest (640, coverage
-  97.37 %, uv Python 3.13) as `tests.yaml` runs them. Build output not committed.
+  97.37 %, uv Python 3.13) as `tests.yaml` runs them. Build output not committed. CI on PR #30 at `0981235`: Frontend `build`
+  (lint, type-check, 160 unit tests, bundles, the Python package check), Ruff, Mypy (strict), Pytest on 3.13 and 3.14,
+  Hassfest, Hassfest's translation schema over every language and HACS all pass.
 
 ### M1 acceptance — 2026-12-22, `clean/m1` @ `7c37444`
 
