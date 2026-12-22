@@ -547,3 +547,51 @@ ACE" (`zweite ACE`, `segundo ACE`, `deuxième ACE`, `tweede ACE`,
 right?
 
 **Answered (PR #24): yes, "second ACE", never "ACE 2".** Closed.
+
+## Beta 13 — D46 (implementation team, 2026-12-22)
+
+Interim choices are in place in `frontend/src/localize/` (hass-anycubic-next@fec0bfd);
+each is a string or a few lines of the card and changes no stored data.
+
+**B13-Q1. D46: the word filled into the confirmation.** D46 calls
+`common.actions.pause`, `resume` and `cancel` button labels and asks for new
+keys where a language needs another form of the word. In 3.0 they are not
+labels: the card's buttons use `card.controls.*` and
+`card.print_settings.print_*`, and these three fill only
+`card.print_settings.confirm_message` (lowercase in English, "pause",
+"resume", "cancel"). **Interim choice:** no new key; each language's three
+hold the form its sentence takes there (`pausieren`, `pausar`,
+`mettre en pause`, `pauzeren`, `暂停`, and likewise for the other two), and
+`confirmMessage()` in `localize` builds the sentence, which the tests pin word
+for word in all six languages. The Dutch sentence says "printtaak", the
+integration's word for the job, so it reads "Wil je de printtaak pauzeren?".
+Should these three move to keys of their own (for example
+`card.print_settings.confirm_verbs.*`, or a whole sentence per verb) so that
+a later button can never pick up the sentence form?
+
+**B13-Q2. D46: "Colour box" or "ACE".** The card's English says "Colour box"
+(`panels.main.groups.ace`, the panel's `ace_fw_version` and
+`ace_fw_update_available` fields, `panels.print.slots`,
+`printer_art.kobra_s1_combo`), where the integration names the same unit
+"ACE" in every language ("ACE Firmware", "ACE-Firmware", …). D46 asks that
+the same thing be called the same in the card and the integration.
+**Interim choice:** the five languages say "ACE", as a name (`ACE-Firmware`,
+`Firmware del ACE`, `Micrologiciel de l'ACE`, `ACE-firmware`, `ACE 固件`;
+"Geschlossen mit ACE" for the drawing); English is unchanged, as D46 asks.
+Should the English card say "ACE" too, or should the translations say
+"colour box" in each language?
+
+**B13-Q3. D46: slot numbers typed on a Chinese keyboard.** The print page
+splits slot numbers on spaces, ASCII commas and semicolons (`parseSlots`). A
+Chinese input method usually types the full-width comma "，", which the
+parser refuses ("Slots must be whole numbers…"). **Interim choice:** the
+Chinese help text asks for ASCII commas ("以英文逗号分隔"); the parser is
+unchanged, since D46 changes no behaviour. Should `parseSlots` also accept
+"，" and "；"?
+
+**B13-Q4. D46: the minutes word in Chinese.** "Units stay as they are." The
+card writes `common.values.minutes` and `card.drying_settings.button_minutes`
+("min") after a number. **Interim choice:** "min" in `de`, `es`, `fr` and
+`nl`, which write it so; "分钟" in `zh-Hans`, as the integration's Chinese does
+in its option labels ("预设 1 时长（分钟）"). °C and % stay everywhere. Is
+"分钟" right, or should Chinese keep "min" too?
