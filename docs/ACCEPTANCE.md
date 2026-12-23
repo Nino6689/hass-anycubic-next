@@ -2152,10 +2152,31 @@ Kobra X is on the development machine: its lights are covered by the implementat
     (D9's rules still apply to them): `user_status`, `user_type`, `login_type`, `register_type`, `register_source`,
     `uploadsize_status`. Every other key is absent, not redacted: it does not appear in the download at all. A key the
     cloud adds later is absent too.
+    **Fixed in hass-anycubic-next@9b0af06** — `diagnostics.ACCOUNT_KEYS` names the six keys; `_account_record` builds
+    `cloud.account` from those the record has, in that order, with their values as given, and nothing else. The whole
+    download still goes through `redact_data` afterwards, so D9's rules apply to the kept values. Tests
+    `test_d50_the_allow_list`, `test_d50_a_live_shaped_record_keeps_six_keys`, `test_d50_an_unknown_key_is_absent`,
+    `test_d50_keys_are_kept_in_the_allow_list_order`, `test_d50_kept_values_as_the_cloud_gives_them`,
+    `test_d50_d9_still_applies_to_kept_values`. D50 supersedes D9's expectation for `cloud.account` only (B17-Q1):
+    `test_beta3.py::test_d9_cloud_diagnostics_hide_tokens_and_personal_data` now asserts that `casdoor_user_token`,
+    `tourist_device_id`, `nested` and `mobile` are absent from `cloud.account`, in place of the five lines that read
+    them redacted; its other checks, including that no secret value appears anywhere in the download, are unchanged.
   - Without an account record (LAN-only, or before the first sign-in) `cloud.account` is as before (`null`).
+    **Fixed in hass-anycubic-next@9b0af06** — no account record still gives `null`; LAN-only still has no `cloud` block at all
+    (`null`), as before. Tests `test_d50_no_account_record_is_null`, `test_d50_lan_only_has_no_cloud_block`.
   - Nothing else in the download changes: `cloud.region`, `auth_mode`, `mqtt`, `last_poll_ok`, `cloud_files`, the
     printers, the ledger and the capabilities are as in 3.0.0-beta.16, and D9's redaction everywhere is unchanged.
+    **Fixed in hass-anycubic-next@9b0af06** — only `_account`'s `account` entry changed. `tests/diagnostics_beta16.json` holds
+    the downloads of two fixtures (a cloud account with LAN Mode, cloud files and a charged LAN print; a cloud account
+    alone printing a cloud job, with cloud files), each without `cloud.account`, recorded from the integration at
+    `3f4299a` (3.0.0-beta.16), identical on Python 3.13 and 3.14 and over repeated runs, holding only test-payload
+    values. Tests `test_d50_the_rest_of_the_download_is_unchanged` (both fixtures),
+    `test_d50_the_saved_downloads_fill_every_block`, `test_d50_the_saved_downloads_have_no_account_value`. Every other
+    existing diagnostics test passes unchanged.
   - The account's user id still identifies nothing: it was already redacted, and now it is absent.
+    **Fixed in hass-anycubic-next@9b0af06** — the record's `id`, shown before as a redacted `user_id`, is not kept. Tests
+    `test_d50_the_user_id_is_absent`, `test_d50_a_live_shaped_record_keeps_six_keys` (a record with both `id` and
+    `user_id`).
 - **Tests:**
   - An account record shaped like the live one (every key listed above, plus `user_id`, `user_email`, `user_nickname`,
     `birthday`, `last_login_ip`, `casdoor_user_token`, `mobile`, `avatar`), with distinctive values: the download's
@@ -2165,4 +2186,16 @@ Kobra X is on the development machine: its lights are covered by the implementat
   - A record missing some of the six: those are absent, the rest kept; an empty record gives `{}`.
   - No account record: `null`.
   - The rest of the download is unchanged from 3.0.0-beta.16 for the same fixture (compare everything but `cloud.account`).
+  **Fixed in hass-anycubic-next@9b0af06** — every case is in `tests/test_beta17.py`:
+  - the live-shaped record: `test_d50_a_live_shaped_record_keeps_six_keys` (the six keys and values exactly; every
+    other key absent from `cloud`, and from the whole download except `id`, `create_time` and `user_id`, which other
+    records carry as in beta 16 (B17-Q2); none of their values anywhere in `json.dumps` of the download);
+  - an unknown key: `test_d50_an_unknown_key_is_absent`;
+  - some of the six missing, and an empty record: `test_d50_a_partial_record`, `test_d50_a_record_without_the_six`,
+    `test_d50_an_empty_record`;
+  - no account record: `test_d50_no_account_record_is_null`, `test_d50_lan_only_has_no_cloud_block`;
+  - the rest of the download: `test_d50_the_rest_of_the_download_is_unchanged`, against `tests/diagnostics_beta16.json`.
+  On `main` at `3f4299a` the module does not import (`ACCOUNT_KEYS` is new). With the beta-16 account block in its
+  place, nine fail; the empty-record, no-record, LAN-only, D9-on-kept-values and saved-file tests, the controls, pass.
 - The integration's version is raised to `3.0.0b17`. No frontend change is needed.
+  **Fixed in hass-anycubic-next@9b0af06** — manifest and `README.md` `3.0.0b17`; no dependency version changed; no frontend change.
