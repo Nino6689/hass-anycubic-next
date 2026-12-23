@@ -1,7 +1,8 @@
 """The printer's lights (BEHAVIOUR §2.16): on/off only, no dimming.
 
 ``printer_light`` switches the lowest light type; ``camera_light`` switches
-type 3 where it sits beside a lower type, the Kobra X's camera light (D49).
+type 3 where types 1 and 3 are both known, the Kobra X's camera light (D49
+as amended).
 """
 
 from __future__ import annotations
@@ -29,8 +30,8 @@ class AnycubicLightDescription(AnycubicEntityDescription, LightEntityDescription
 
 
 PRINTER_LIGHT = AnycubicLightDescription(key="printer_light")
-# Kept pending until the printer has type 3 beside a lower type, reported or
-# remembered (§3.13); a printer that never has stays without it (D49).
+# Kept pending until the printer has types 1 and 3, reported or remembered
+# (§3.13); a printer that never has stays without it (D49 as amended).
 CAMERA_LIGHT = AnycubicLightDescription(
     key="camera_light", ready_fn=lambda printer: printer.has_camera_light
 )
@@ -73,7 +74,7 @@ class PrinterLight(AnycubicEntity, LightEntity):
 
 
 class CameraLight(PrinterLight):
-    """Light type 3 beside a lower type: its own report, its own orders (D49)."""
+    """Light type 3 beside type 1: its own report, its own orders (D49)."""
 
     @property
     def is_on(self) -> bool | None:

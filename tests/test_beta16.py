@@ -128,7 +128,11 @@ def _printer(live: tuple[int, ...] = (), remembered: tuple[int, ...] = ()) -> Pr
         ((), (1, 3), True),  # Kobra X, remembered
         ((1,), (3,), True),  # one reported, one remembered
         ((3,), (1,), True),
-        ((2, 3), (), True),  # any lower type
+        ((1, 2, 3), (), True),  # D49 as amended: 1 and 3, whatever else
+        ((2,), (1, 3), True),
+        ((2, 3), (), False),  # the real Kobra S1's query (D49 as amended)
+        ((), (2, 3), False),  # the real Kobra S1's store
+        ((2,), (3,), False),
         ((2,), (), False),  # Kobra S1
         ((3,), (), False),  # Photon P1 Max: type 3 is its printer light
         ((3, 4), (), False),  # no lower type
@@ -363,6 +367,92 @@ async def test_d49_a_registered_entity_waits_for_type_3(
     assert _state(hass, old.entity_id) == STATE_ON
 
 
+# == D49 as amended: types 1 and 3, not 3 beside any lower type =====================
+
+
+async def test_d49_amended_kobra_s1_query_naming_3_and_2(
+    hass: HomeAssistant, printer: MockPrinter, hass_storage: dict[str, Any]
+) -> None:
+    """The real Kobra S1 names types 3 and 2: no ``camera_light``, and
+    ``printer_light`` switches type 2 and follows type 2 alone."""
+    _connect_with(
+        printer, payloads.lights(payloads.light(CAMERA, 0), payloads.light(2, 1))
+    )
+    entry = await setup_entry(hass, lan_entry())
+    assert _entity_id(hass, CAMERA_UID) is None
+    head = _light(hass, PRINTER_UID)
+    assert _state(hass, head) == STATE_ON
+    for service, on in (("turn_off", False), ("turn_on", True)):
+        await _switch(hass, service, head)
+        assert printer.client.commands[-1] == _order(on, 2)
+    printer.client.feed(_light_control(CAMERA, 0))
+    await _settle(hass)
+    assert _state(hass, head) == STATE_ON
+    assert _entity_id(hass, CAMERA_UID) is None
+    await hass.config_entries.async_unload(entry.entry_id)
+    await _settle(hass)
+    stored = hass_storage[f"anycubic_cloud.capabilities.{entry.entry_id}"]
+    assert stored["data"]["printers"][str(LAN_PID)]["light_types"] == [2, 3]
+
+
+async def test_d49_amended_kobra_s1_store_2_3(
+    hass: HomeAssistant, printer: MockPrinter, hass_storage: dict[str, Any]
+) -> None:
+    """The live install's store, ``[2, 3]``: no ``camera_light`` at setup or
+    after the query, and ``printer_light`` switches type 2."""
+    entry = lan_entry()
+    hass_storage[f"anycubic_cloud.capabilities.{entry.entry_id}"] = _store(
+        LAN_PID, [2, 3]
+    )
+    printer.connect_payloads = [payloads.info()]
+    await setup_entry(hass, entry)
+    assert _entity_id(hass, CAMERA_UID) is None
+    head = _light(hass, PRINTER_UID)
+    assert _state(hass, head) == STATE_UNKNOWN
+    await _switch(hass, "turn_off", head)
+    assert printer.client.commands[-1] == _order(False, 2)
+    printer.client.feed(
+        payloads.lights(payloads.light(CAMERA, 0), payloads.light(2, 1))
+    )
+    await _settle(hass)
+    assert _entity_id(hass, CAMERA_UID) is None
+    assert _state(hass, head) == STATE_ON
+
+
+@pytest.mark.parametrize(
+    ("stored", "query"),
+    [
+        ([1, 3], None),  # a Kobra X's store, nothing reported yet
+        (None, (CAMERA, HEAD)),  # a Kobra X's query, nothing stored
+        ([1, 2, 3], None),  # if ever seen
+        (None, (CAMERA, 2, HEAD)),
+    ],
+)
+async def test_d49_amended_types_1_and_3_still_create_it(
+    hass: HomeAssistant,
+    printer: MockPrinter,
+    hass_storage: dict[str, Any],
+    stored: list[int] | None,
+    query: tuple[int, ...] | None,
+) -> None:
+    entry = lan_entry()
+    if stored is not None:
+        hass_storage[f"anycubic_cloud.capabilities.{entry.entry_id}"] = _store(
+            LAN_PID, stored
+        )
+    if query is None:
+        printer.connect_payloads = [payloads.info()]
+    else:
+        _connect_with(printer, payloads.lights(*(payloads.light(t, 1) for t in query)))
+    await setup_entry(hass, entry)
+    camera = _light(hass, CAMERA_UID)
+    assert _state(hass, camera) == (STATE_UNKNOWN if query is None else STATE_ON)
+    await _switch(hass, "turn_off", camera)
+    assert printer.client.commands[-1] == _order(False, CAMERA)
+    await _switch(hass, "turn_off", _light(hass, PRINTER_UID))
+    assert printer.client.commands[-1] == _order(False, HEAD)
+
+
 # == through Home Assistant, over the cloud ===========================================
 
 
@@ -421,10 +511,18 @@ async def test_d49_cloud_kobra_s1_has_no_camera_light(
 ) -> None:
     cloud.printers[cp.PRINTER_ID]["is_printing"] = 2  # the link is up (mode 1)
     entry = await setup_entry(hass, account_entry())
-    cloud.feed(
-        cp.mqtt("light", "query", "done", {"lights": [{"type": 2, "status": 1}]})
-    )
-    await _settle(hass)
     mac = entry.runtime_data.primary.printer.identity.mac
-    assert _entity_id(hass, f"{mac}-camera_light") is None
-    assert _state(hass, _light(hass, f"{mac}-printer_light")) == STATE_ON
+    for lights in (
+        [{"type": 2, "status": 1}],
+        [{"type": 3, "status": 0}, {"type": 2, "status": 1}],  # D49 as amended
+    ):
+        cloud.feed(cp.mqtt("light", "query", "done", {"lights": lights}))
+        await _settle(hass)
+        assert _entity_id(hass, f"{mac}-camera_light") is None
+        head = _light(hass, f"{mac}-printer_light")
+        assert _state(hass, head) == STATE_ON
+    await _switch(hass, "turn_on", head)
+    assert _cloud_last(cloud, "set_light") == (
+        (cp.PRINTER_ID, True, 100),
+        {"light_type": 2, "job_id": cp.JOB_ID},
+    )

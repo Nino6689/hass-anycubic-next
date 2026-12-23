@@ -42,6 +42,7 @@ from .const import (
     DEFAULT_SPEED_MODES,
     FUNCTION_ID_MULTI_COLOR_BOX,
     FUNCTION_NAMES,
+    HEAD_LIGHT_TYPE,
     MODEL_ID_KOBRA_X,
     SLOTS_PER_BOX,
 )
@@ -1009,9 +1010,9 @@ class Printer:
 
     @property
     def has_camera_light(self) -> bool:
-        """Type 3 beside a lower type, reported now or remembered (D49)."""
-        types = self.light_types
-        return CAMERA_LIGHT_TYPE in types and min(types) < CAMERA_LIGHT_TYPE
+        """Types 1 and 3 both known, reported now or remembered (D49 as
+        amended): the Kobra X. Not a Kobra S1's 2 and 3."""
+        return {HEAD_LIGHT_TYPE, CAMERA_LIGHT_TYPE} <= self.light_types
 
     @property
     def camera_light_on(self) -> bool | None:
