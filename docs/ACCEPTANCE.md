@@ -2199,3 +2199,24 @@ Kobra X is on the development machine: its lights are covered by the implementat
   place, nine fail; the empty-record, no-record, LAN-only, D9-on-kept-values and saved-file tests, the controls, pass.
 - The integration's version is raised to `3.0.0b17`. No frontend change is needed.
   **Fixed in hass-anycubic-next@9b0af06** — manifest and `README.md` `3.0.0b17`; no dependency version changed; no frontend change.
+
+### Beta 17 acceptance — 2026-12-23, `clean/beta17` @ `57dedc7` with `anycubic-lan` 0.1.3 and `anycubic-cloud-client` 0.1.6
+
+**Method.** The upgrade test over a fresh snapshot of the live install (3.0.0b16), Home Assistant 2026.12.3, the real Kobra S1
+in cloud mode (`--cloud-only`), idle, with `--actuate`. The unit tests on Python 3.13. Mutations of the account trim. The
+changed Python compared with 2.x; the secret scan over every changed file, the recorded beta-16 download included; CI. After
+release, a diagnostics download from the live install.
+
+- **Upgrade.** The entry loads; data, options, devices and the filament ledger unchanged; no entity id changed or added;
+  **131 compared entities match live**; light off/on and part fan 20 % → 0 work over the cloud.
+- **Mutations: 4 of 5 caught** — the whole record kept, one allow-listed key dropped, an extra key (`sex`) kept, an empty
+  record read as none. The fifth (kept values not passed through `_plain`) is equivalent: the client's account record holds
+  the plain JSON of the response, so nothing in it needs converting.
+- **B17-Q1** answered: D50 supersedes D9's expectation for `cloud.account`; `test_d9_cloud_diagnostics_hide_tokens_and_personal_data`
+  now asserts those keys are absent, and keeps every other check. **B17-Q2**: the interim choice stands.
+- The recorded `tests/diagnostics_beta16.json` holds fixture values only: none of the live install's identifiers appear in it.
+- 708 tests (692 before), coverage 97.6 %; CI: all 7 checks pass.
+- Similarity: the longest run shared with 2.x is the six allow-listed key names, in the order D50 gives them (2.9.14-beta.4
+  keeps the same six); the whole integration's longest run is unchanged (the error-code table). Secret scan: 0 hits in 9 files.
+
+**Accepted.** Released as 3.0.0-beta.17.
