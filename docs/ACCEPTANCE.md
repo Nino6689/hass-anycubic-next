@@ -2087,3 +2087,19 @@ covered by the implementation team's tests, built from the spec's values.
   becomes `[1, 3]`, version 1).
 - The integration's version is raised to `3.0.0b16`. No frontend change is needed.
   **Fixed in hass-anycubic-next@968f39e** — manifest and `README.md` `3.0.0b16`; no dependency version changed; no frontend change.
+
+### D49 amended at acceptance (specification team, 2026-12-23)
+- **Source.** The acceptance run over the live install found the real **Kobra S1** remembering light types `[2, 3]`, and
+  every snapshot of that install since 2.x (2026-09-28) holds the same: its light query names type 3 beside type 2. So
+  D49's rule as written ("3 and a lower type") gave the Kobra S1 a `camera_light`. A probe on the real printer
+  (cloud) then sent type 3 on and type 3 off: the printer answered neither (the entity stayed unknown 15 s after each),
+  while a type 2 order is answered within seconds. Type 3 on a Kobra S1 is not a light an owner can switch.
+- **Expected (replaces D49's creation rule):** `camera_light` exists only on a printer whose known light types (reported now
+  or remembered) include **both 1 and 3**: the Kobra X. Not on a Kobra S1 (`[2, 3]`, `[2]`), not on a printer with type 3
+  alone, not on one with no light. Everything else in D49 stands; `printer_light` is unchanged (on a Kobra S1 it still
+  switches type 2).
+- **B16-Q2** follows: a registered `camera_light` on a printer that does not meet the rule stays as Home Assistant leaves
+  it, not provided by the integration. 2.9.14-beta.3 applies the same rule in 2.x.
+- **Tests:** a Kobra S1 whose query names types 3 and 2, and one whose store holds `[2, 3]` (the live install), get no
+  `camera_light`, and their `printer_light` switches type 2; a store `[1, 3]` and a query naming 1 and 3 still create it;
+  `[1, 2, 3]`, if ever seen, creates it.
