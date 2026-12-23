@@ -2115,3 +2115,26 @@ covered by the implementation team's tests, built from the spec's values.
   printer light's 1), and `test_d49_rule`, whose case "2 and 3" now reads false, with cases added for `[2, 3]`
   remembered, 2 live with 3 remembered, 1-2-3 and 2 live with 1 and 3 remembered. The first three fail on 968f39e's rule
   (as do the rule's three new false cases); every other test passes unchanged.
+
+### Beta 16 acceptance — 2026-12-23, `clean/beta16` @ `477b082` with `anycubic-lan` 0.1.3 and `anycubic-cloud-client` 0.1.6
+
+**Method.** The upgrade test over a fresh snapshot of the live install (3.0.0b15), Home Assistant 2026.12.3, the real Kobra S1
+in cloud mode (`--cloud-only`), idle, with `--actuate`, and a probe of the camera light on the real printer. The unit tests on
+Python 3.13. Mutations of the rule, the state and the orders. The changed Python compared with 2.x; the secret scan; CI. No
+Kobra X is on the development machine: its lights are covered by the implementation team's tests, built from the spec's values.
+
+- **First run (`0d47e2c`), rejected.** The Kobra S1's store holds light types `[2, 3]` (since 2.x), so D49's first rule gave it
+  a `camera_light`. A probe turned it on and off: the printer answered neither, while it answers a type 2 order within
+  seconds. D49 was amended (`374a440`): types 1 and 3. Implemented at `9b2e2a1`.
+- **Upgrade (`477b082`).** The entry loads; data, options, devices and the filament ledger unchanged; no entity id changed or
+  added (no `camera_light` on the Kobra S1); **131 compared entities match live**; light off/on and part fan 20 % → 0 work
+  over the cloud.
+- **Mutations: 7 of 7 caught**: the first rule (a lower type), type 3 alone, type 1 alone, live types only (no memory), the
+  camera light's state read from the lowest type, its order without type 3, and `async_set_light` ignoring the type given.
+- **B16-Q1, B16-Q2** answered: the interim choices stand.
+- 692 tests (659 before), coverage 98 %; CI: all 7 checks pass.
+- Similarity: the changed Python shares at most 2 lines with 2.x; the whole integration's longest run is unchanged (the
+  error-code table). Secret scan: 0 hits in 19 files.
+- 2.x applies the same rule in 2.9.14-beta.3 (2.9.14-beta.2 had "a lower type").
+
+**Accepted.** Released as 3.0.0-beta.16.
