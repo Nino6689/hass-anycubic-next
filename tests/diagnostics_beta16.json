@@ -1,0 +1,1030 @@
+{
+  "cloud_and_lan": {
+    "capabilities": {
+      "printers": {
+        "printer_1": {
+          "light_types": [
+            2
+          ]
+        }
+      }
+    },
+    "cloud": {
+      "auth_mode": 3,
+      "cloud_files": [
+        {
+          "dimensions": {
+            "x": 60.0,
+            "y": 31.0,
+            "z": 48.0
+          },
+          "estimate": 3600,
+          "filename": "**REDACTED**",
+          "gcode_id": 700002,
+          "id": 700001,
+          "is_temp_file": null,
+          "layer_height": 0.2,
+          "material": "PLA",
+          "name": "**REDACTED**",
+          "raw": {
+            "estimate": 3600,
+            "filename": "**REDACTED**",
+            "gcode_id": 700002,
+            "id": 700001,
+            "layer_height": 0.2,
+            "material_name": "PLA",
+            "old_filename": "**REDACTED**",
+            "size": 1234567,
+            "size_x": 60.0,
+            "size_y": 31.0,
+            "size_z": 48.0,
+            "supplies_usage": 4567,
+            "thumbnail": "**REDACTED**"
+          },
+          "size": 1234567,
+          "supplies_usage": 4567,
+          "thumbnail": "**REDACTED**",
+          "user_lock_space_id": null
+        }
+      ],
+      "last_poll_ok": true,
+      "mqtt": {
+        "active": false,
+        "connected": false,
+        "last_error": null,
+        "manual": false,
+        "mode": 1,
+        "possible": true,
+        "supports_login": true
+      },
+      "region": "international"
+    },
+    "entry": {
+      "data": {
+        "printer_ids": [
+          "printer_1"
+        ],
+        "region": "international",
+        "user_auth_mode": 3,
+        "user_device_id": null,
+        "user_token": "**REDACTED**"
+      },
+      "minor_version": 1,
+      "options": {
+        "lan_host": "**REDACTED**",
+        "lan_mode_enabled": true,
+        "mqtt_connect_mode": 1
+      },
+      "title": "**REDACTED**",
+      "version": 1
+    },
+    "ledger": {
+      "jobs": {
+        "job_1": [
+          0.9
+        ]
+      },
+      "printers": {
+        "printer_1": {
+          "last_job_id": 614707220,
+          "nozzle": {
+            "nozzle_abrasive_g": 0.0,
+            "nozzle_total_g": 0.89
+          },
+          "slots": {
+            "0": {
+              "filament_used_g": 0.89,
+              "spool_signature": "PLA|#FFFFFF|SKU0",
+              "spool_weight_g": 1000.0
+            },
+            "1": {
+              "filament_used_g": 0.0,
+              "spool_signature": "PLA|#000000|SKU1",
+              "spool_weight_g": 1000.0
+            },
+            "2": {
+              "filament_used_g": 0.0,
+              "spool_signature": "PLA|#FF0000|SKU2",
+              "spool_weight_g": 1000.0
+            },
+            "3": {
+              "filament_used_g": 0.0,
+              "spool_signature": "PLA|#0080FF|SKU3",
+              "spool_weight_g": 1000.0
+            }
+          },
+          "totals": {
+            "cost_total": 0.0,
+            "last_job_cost": null,
+            "last_job_grams": 0.9,
+            "material_totals": {
+              "PLA": 0.89
+            }
+          }
+        }
+      },
+      "spools": {
+        "PLA|#000000|SKU1": {
+          "filament_used_g": 0.0,
+          "spool_weight_g": 1000.0
+        },
+        "PLA|#0080FF|SKU3": {
+          "filament_used_g": 0.0,
+          "spool_weight_g": 1000.0
+        },
+        "PLA|#FF0000|SKU2": {
+          "filament_used_g": 0.0,
+          "spool_weight_g": 1000.0
+        },
+        "PLA|#FFFFFF|SKU0": {
+          "filament_used_g": 0.0,
+          "spool_weight_g": 1000.0
+        }
+      }
+    },
+    "printers": [
+      {
+        "cloud": {
+          "ace_firmware": {
+            "0": {
+              "download_percent": 0,
+              "downloading": false,
+              "install_percent": 0,
+              "installed_version": "1.3.863",
+              "timeout": 3600.0,
+              "updating": false
+            }
+          },
+          "detail": {
+            "base": {
+              "create_time": 1751145530,
+              "description": "**REDACTED**",
+              "firmware_version": "2.7.2.7",
+              "machine_mac": "**REDACTED**",
+              "material_type": "Filament",
+              "material_used": "18.17kg",
+              "print_count": 174,
+              "print_totaltime": "798hour29min"
+            },
+            "device_status": 1,
+            "external_shelves": {
+              "color": null,
+              "id": null,
+              "loaded": null,
+              "type": null
+            },
+            "id": "printer_1",
+            "img": "**REDACTED**",
+            "is_printing": 1,
+            "key": "**REDACTED**",
+            "machine_type": 20025,
+            "model": "Anycubic Kobra S1",
+            "multi_color_box": {
+              "auto_feed": 1,
+              "drying_status": {
+                "duration": 0,
+                "remain_time": 0,
+                "status": 0,
+                "target_temp": 0
+              },
+              "feed_status": {
+                "code": 200,
+                "current_status": 0,
+                "slot_index": 1,
+                "type": 1
+              },
+              "humidity": 12,
+              "id": 0,
+              "loaded_slot": 1,
+              "model_id": 40001,
+              "slots": [
+                {
+                  "color": [
+                    255,
+                    255,
+                    255,
+                    255
+                  ],
+                  "color_group": [
+                    [
+                      255,
+                      255,
+                      255,
+                      255
+                    ]
+                  ],
+                  "consumables_percent": 0,
+                  "edit_status": 0,
+                  "icon_type": 0,
+                  "index": 0,
+                  "sku": "SKU0",
+                  "status": 4,
+                  "type": "PLA"
+                },
+                {
+                  "color": [
+                    255,
+                    195,
+                    255,
+                    255
+                  ],
+                  "color_group": [
+                    [
+                      255,
+                      195,
+                      255,
+                      255
+                    ]
+                  ],
+                  "consumables_percent": 0,
+                  "edit_status": 0,
+                  "icon_type": 0,
+                  "index": 1,
+                  "sku": "SKU1",
+                  "status": 5,
+                  "type": "PLA"
+                },
+                {
+                  "color": [
+                    255,
+                    135,
+                    255,
+                    255
+                  ],
+                  "color_group": [
+                    [
+                      255,
+                      135,
+                      255,
+                      255
+                    ]
+                  ],
+                  "consumables_percent": 0,
+                  "edit_status": 0,
+                  "icon_type": 0,
+                  "index": 2,
+                  "sku": "SKU2",
+                  "status": 4,
+                  "type": "PLA"
+                },
+                {
+                  "color": [
+                    255,
+                    75,
+                    255,
+                    255
+                  ],
+                  "color_group": [
+                    [
+                      255,
+                      75,
+                      255,
+                      255
+                    ]
+                  ],
+                  "consumables_percent": 0,
+                  "edit_status": 0,
+                  "icon_type": 0,
+                  "index": 3,
+                  "sku": "SKU3",
+                  "status": 4,
+                  "type": "PLA"
+                }
+              ],
+              "status": 1,
+              "temp": 33
+            },
+            "multi_color_box_version": [
+              {
+                "box_id": 0,
+                "box_name": "ACE Pro",
+                "firmware_version": "1.3.863",
+                "need_update": 0,
+                "target_version": "1.3.863"
+              }
+            ],
+            "name": "**REDACTED**",
+            "parameter": {
+              "curr_hotbed_temp": 28,
+              "curr_nozzle_temp": 31
+            },
+            "type_function_ids": [
+              2,
+              13,
+              22,
+              39,
+              41,
+              2006,
+              99
+            ],
+            "version": {
+              "firmware_version": "2.7.2.7",
+              "need_update": 0,
+              "target_version": "2.7.2.7",
+              "update_progress": 0,
+              "update_status": ""
+            }
+          },
+          "device_status": 1,
+          "download_progress": null,
+          "faults": {},
+          "file_lists": {},
+          "firmware": {
+            "download_percent": 0,
+            "downloading": false,
+            "install_percent": 0,
+            "installed_version": "2.7.2.7",
+            "timeout": 3600.0,
+            "updating": false
+          },
+          "job": null,
+          "job_detail": null,
+          "removed": false,
+          "work_status": 1
+        },
+        "connection": {
+          "broker": {
+            "host": "**REDACTED**",
+            "port": 9883,
+            "scheme": "mqtts"
+          },
+          "discovery": {
+            "cn": "**REDACTED**",
+            "ctrlInfoUrl": "**REDACTED**",
+            "ctrlType": "lan",
+            "deviceType": "fdm",
+            "fileUploadurl": "**REDACTED**",
+            "ip": "**REDACTED**",
+            "modelId": "20025",
+            "modelName": "Anycubic Kobra S1",
+            "rtspUrl": "**REDACTED**",
+            "token": "**REDACTED**",
+            "usn": "**REDACTED**"
+          },
+          "lan_connected": true,
+          "last_update_success": true,
+          "model_id": 20025,
+          "source": "lan"
+        },
+        "forecast": null,
+        "printer": {
+          "axis_move_state": null,
+          "identity": {
+            "connection_mac": "**REDACTED**",
+            "host": "**REDACTED**",
+            "key": "**REDACTED**",
+            "mac": "**REDACTED**",
+            "material_type": "Filament",
+            "model_id": 20025,
+            "model_name": "Anycubic Kobra S1",
+            "name": "**REDACTED**",
+            "printer_id": "printer_1",
+            "serial": null
+          },
+          "info_seen": true,
+          "state": {
+            "ace_boxes": [
+              {
+                "auto_feed": false,
+                "drying": {
+                  "duration": 0,
+                  "humidity": null,
+                  "remain_time": 0,
+                  "status": 0,
+                  "target_temp": 0
+                },
+                "feed_status": null,
+                "humidity": null,
+                "id": 0,
+                "loaded_slot_raw": 0,
+                "model_id": 40001,
+                "slots": [
+                  {
+                    "color": [
+                      255,
+                      255,
+                      255
+                    ],
+                    "edit_status": 0,
+                    "index": 0,
+                    "material": "PLA",
+                    "sku": "SKU0",
+                    "status": 4
+                  },
+                  {
+                    "color": [
+                      0,
+                      0,
+                      0
+                    ],
+                    "edit_status": 0,
+                    "index": 1,
+                    "material": "PLA",
+                    "sku": "SKU1",
+                    "status": 4
+                  },
+                  {
+                    "color": [
+                      255,
+                      0,
+                      0
+                    ],
+                    "edit_status": 0,
+                    "index": 2,
+                    "material": "PLA",
+                    "sku": "SKU2",
+                    "status": 4
+                  },
+                  {
+                    "color": [
+                      0,
+                      128,
+                      255
+                    ],
+                    "edit_status": 0,
+                    "index": 3,
+                    "material": "PLA",
+                    "sku": "SKU3",
+                    "status": 4
+                  }
+                ],
+                "status": 1,
+                "temp": 25
+              }
+            ],
+            "ai_settings": {
+              "count": 60,
+              "notice_type": [
+                0,
+                1
+              ],
+              "sensitivity_level": [
+                1,
+                1
+              ],
+              "status": 0,
+              "type": 2
+            },
+            "camera_url": "**REDACTED**",
+            "channel_loaded_slots": null,
+            "channel_no": null,
+            "errors": {},
+            "external_filament_box": null,
+            "fans": {
+              "aux_fan_speed_pct": 20,
+              "box_fan_level": 3,
+              "fan_speed_pct": 55
+            },
+            "features": {},
+            "file_upload_url": "**REDACTED**",
+            "firmware_version": "2.7.2.7",
+            "has_chamber": false,
+            "ip": "**REDACTED**",
+            "job": null,
+            "last_job": null,
+            "lights": [
+              {
+                "brightness": 100,
+                "on": true,
+                "type": 2
+              }
+            ],
+            "model": "Anycubic Kobra S1",
+            "peripherals": {
+              "ace": true,
+              "camera": true,
+              "usb_disk": true
+            },
+            "position": null,
+            "printer_name": "Anycubic Kobra S1",
+            "printer_state": "free",
+            "speed_mode_raw": 2,
+            "temperatures": {
+              "bed": 31,
+              "bed_target": 0,
+              "chamber": null,
+              "chamber_target": null,
+              "nozzle": 34,
+              "nozzle_target": 0
+            }
+          }
+        }
+      }
+    ]
+  },
+  "cloud_only": {
+    "capabilities": {
+      "printers": {}
+    },
+    "cloud": {
+      "auth_mode": 3,
+      "cloud_files": [
+        {
+          "dimensions": {
+            "x": 60.0,
+            "y": 31.0,
+            "z": 48.0
+          },
+          "estimate": 3600,
+          "filename": "**REDACTED**",
+          "gcode_id": 700002,
+          "id": 700001,
+          "is_temp_file": null,
+          "layer_height": 0.2,
+          "material": "PLA",
+          "name": "**REDACTED**",
+          "raw": {
+            "estimate": 3600,
+            "filename": "**REDACTED**",
+            "gcode_id": 700002,
+            "id": 700001,
+            "layer_height": 0.2,
+            "material_name": "PLA",
+            "old_filename": "**REDACTED**",
+            "size": 1234567,
+            "size_x": 60.0,
+            "size_y": 31.0,
+            "size_z": 48.0,
+            "supplies_usage": 4567,
+            "thumbnail": "**REDACTED**"
+          },
+          "size": 1234567,
+          "supplies_usage": 4567,
+          "thumbnail": "**REDACTED**",
+          "user_lock_space_id": null
+        }
+      ],
+      "last_poll_ok": true,
+      "mqtt": {
+        "active": false,
+        "connected": false,
+        "last_error": null,
+        "manual": false,
+        "mode": 1,
+        "possible": true,
+        "supports_login": true
+      },
+      "region": "international"
+    },
+    "entry": {
+      "data": {
+        "printer_ids": [
+          "printer_1"
+        ],
+        "region": "international",
+        "user_auth_mode": 3,
+        "user_device_id": null,
+        "user_token": "**REDACTED**"
+      },
+      "minor_version": 1,
+      "options": {
+        "mqtt_connect_mode": 1
+      },
+      "title": "**REDACTED**",
+      "version": 1
+    },
+    "ledger": {
+      "jobs": {},
+      "printers": {
+        "printer_1": {
+          "feeding_slot": 1,
+          "slots": {
+            "0": {
+              "filament_used_g": 0.0,
+              "spool_signature": "PLA|#FFFFFF|SKU0",
+              "spool_weight_g": 1000.0
+            },
+            "1": {
+              "filament_used_g": 0.0,
+              "spool_signature": "PLA|#FFC3FF|SKU1",
+              "spool_weight_g": 1000.0
+            },
+            "2": {
+              "filament_used_g": 0.0,
+              "spool_signature": "PLA|#FF87FF|SKU2",
+              "spool_weight_g": 1000.0
+            },
+            "3": {
+              "filament_used_g": 0.0,
+              "spool_signature": "PLA|#FF4BFF|SKU3",
+              "spool_weight_g": 1000.0
+            }
+          }
+        }
+      },
+      "spools": {}
+    },
+    "printers": [
+      {
+        "cloud": {
+          "ace_firmware": {
+            "0": {
+              "download_percent": 0,
+              "downloading": false,
+              "install_percent": 0,
+              "installed_version": "1.3.863",
+              "timeout": 3600.0,
+              "updating": false
+            }
+          },
+          "detail": {
+            "base": {
+              "create_time": 1751145530,
+              "description": "**REDACTED**",
+              "firmware_version": "2.7.2.7",
+              "machine_mac": "**REDACTED**",
+              "material_type": "Filament",
+              "material_used": "18.17kg",
+              "print_count": 174,
+              "print_totaltime": "798hour29min"
+            },
+            "device_status": 1,
+            "external_shelves": {
+              "color": null,
+              "id": null,
+              "loaded": null,
+              "type": null
+            },
+            "id": "printer_1",
+            "img": "**REDACTED**",
+            "is_printing": 1,
+            "key": "**REDACTED**",
+            "machine_type": 20025,
+            "model": "Anycubic Kobra S1",
+            "multi_color_box": {
+              "auto_feed": 1,
+              "drying_status": {
+                "duration": 0,
+                "remain_time": 0,
+                "status": 0,
+                "target_temp": 0
+              },
+              "feed_status": {
+                "code": 200,
+                "current_status": 0,
+                "slot_index": 1,
+                "type": 1
+              },
+              "humidity": 12,
+              "id": 0,
+              "loaded_slot": 1,
+              "model_id": 40001,
+              "slots": [
+                {
+                  "color": [
+                    255,
+                    255,
+                    255,
+                    255
+                  ],
+                  "color_group": [
+                    [
+                      255,
+                      255,
+                      255,
+                      255
+                    ]
+                  ],
+                  "consumables_percent": 0,
+                  "edit_status": 0,
+                  "icon_type": 0,
+                  "index": 0,
+                  "sku": "SKU0",
+                  "status": 4,
+                  "type": "PLA"
+                },
+                {
+                  "color": [
+                    255,
+                    195,
+                    255,
+                    255
+                  ],
+                  "color_group": [
+                    [
+                      255,
+                      195,
+                      255,
+                      255
+                    ]
+                  ],
+                  "consumables_percent": 0,
+                  "edit_status": 0,
+                  "icon_type": 0,
+                  "index": 1,
+                  "sku": "SKU1",
+                  "status": 5,
+                  "type": "PLA"
+                },
+                {
+                  "color": [
+                    255,
+                    135,
+                    255,
+                    255
+                  ],
+                  "color_group": [
+                    [
+                      255,
+                      135,
+                      255,
+                      255
+                    ]
+                  ],
+                  "consumables_percent": 0,
+                  "edit_status": 0,
+                  "icon_type": 0,
+                  "index": 2,
+                  "sku": "SKU2",
+                  "status": 4,
+                  "type": "PLA"
+                },
+                {
+                  "color": [
+                    255,
+                    75,
+                    255,
+                    255
+                  ],
+                  "color_group": [
+                    [
+                      255,
+                      75,
+                      255,
+                      255
+                    ]
+                  ],
+                  "consumables_percent": 0,
+                  "edit_status": 0,
+                  "icon_type": 0,
+                  "index": 3,
+                  "sku": "SKU3",
+                  "status": 4,
+                  "type": "PLA"
+                }
+              ],
+              "status": 1,
+              "temp": 33
+            },
+            "multi_color_box_version": [
+              {
+                "box_id": 0,
+                "box_name": "ACE Pro",
+                "firmware_version": "1.3.863",
+                "need_update": 0,
+                "target_version": "1.3.863"
+              }
+            ],
+            "name": "**REDACTED**",
+            "parameter": {
+              "curr_hotbed_temp": 28,
+              "curr_nozzle_temp": 31
+            },
+            "type_function_ids": [
+              2,
+              13,
+              22,
+              39,
+              41,
+              2006,
+              99
+            ],
+            "version": {
+              "firmware_version": "2.7.2.7",
+              "need_update": 0,
+              "target_version": "2.7.2.7",
+              "update_progress": 0,
+              "update_status": ""
+            }
+          },
+          "device_status": 1,
+          "download_progress": null,
+          "faults": {},
+          "file_lists": {},
+          "firmware": {
+            "download_percent": 0,
+            "downloading": false,
+            "install_percent": 0,
+            "installed_version": "2.7.2.7",
+            "timeout": 3600.0,
+            "updating": false
+          },
+          "job": {
+            "create_time": 1790000000,
+            "end_time": 0,
+            "estimate": 12345,
+            "gcode_id": 700002,
+            "gcode_name": "**REDACTED**",
+            "id": 90001,
+            "img": "**REDACTED**",
+            "key": "**REDACTED**",
+            "machine_type": 20025,
+            "pause": 0,
+            "print_status": 1,
+            "print_time": 95,
+            "printer_id": "printer_1",
+            "printer_name": "Kobra S1 Cloud",
+            "progress": 69,
+            "reason": 0,
+            "remain_time": 42,
+            "settings": "{\"curr_layer\":120,\"total_layers\":240,\"supplies_usage\":31783,\"state\":\"printing\",\"slicer\":\"Slicer Next\"}",
+            "slice_param": "{\"image_id\":\"**REDACTED**\",\"layer_height\":0.2,\"printer_settings_id\":\"Kobra S1 0.4\",\"filament_type\":\"PLA;PETG\",\"temperature\":220,\"bed_temperature\":-1,\"fill_density\":\"15%\",\"travel_speed\":300,\"brim_type\":\"\",\"paint_infos\":[{\"paint_index\":0,\"material_type\":\"PLA\",\"filament_used\":94.5}]}",
+            "slice_result": "{\"size_x\":60.0,\"size_y\":31.0,\"size_z\":48.0,\"used_filament\":94.5}",
+            "source": "slicer",
+            "start_time": 1790000100,
+            "status": 1,
+            "taskid": 555,
+            "total_time": "2hour17min",
+            "user_id": "**REDACTED**"
+          },
+          "job_detail": {
+            "fan_speed_pct": 60,
+            "print_speed_mode": 2,
+            "print_speed_model_des": [
+              {
+                "print_speed_mode": 1,
+                "title": "Silent"
+              },
+              {
+                "print_speed_mode": 2,
+                "title": "Standard"
+              },
+              {
+                "print_speed_mode": 3,
+                "title": "Sport"
+              }
+            ],
+            "print_speed_pct": 100,
+            "temp": {
+              "limit": {
+                "hotbed_temp_limit": [
+                  35,
+                  120
+                ],
+                "nozzle_temp_limit": [
+                  185,
+                  320
+                ]
+              },
+              "target_hotbed_temp": 60,
+              "target_nozzle_temp": 220
+            },
+            "z_thick": 0.2
+          },
+          "removed": false,
+          "work_status": 1
+        },
+        "connection": {
+          "broker": null,
+          "discovery": null,
+          "lan_connected": false,
+          "last_update_success": true,
+          "model_id": null,
+          "source": "cloud"
+        },
+        "forecast": null,
+        "printer": {
+          "axis_move_state": null,
+          "identity": {
+            "connection_mac": "**REDACTED**",
+            "host": "",
+            "key": "**REDACTED**",
+            "mac": "**REDACTED**",
+            "material_type": "Filament",
+            "model_id": 20025,
+            "model_name": "Anycubic Kobra S1",
+            "name": "**REDACTED**",
+            "printer_id": "printer_1",
+            "serial": null
+          },
+          "info_seen": false,
+          "state": {
+            "ace_boxes": [
+              {
+                "auto_feed": true,
+                "drying": {
+                  "duration": 0,
+                  "humidity": null,
+                  "remain_time": 0,
+                  "status": 0,
+                  "target_temp": 0
+                },
+                "feed_status": null,
+                "humidity": 12,
+                "id": 0,
+                "loaded_slot_raw": 1,
+                "model_id": 40001,
+                "slots": [
+                  {
+                    "color": [
+                      255,
+                      255,
+                      255
+                    ],
+                    "edit_status": 0,
+                    "index": 0,
+                    "material": "PLA",
+                    "sku": "SKU0",
+                    "status": 4
+                  },
+                  {
+                    "color": [
+                      255,
+                      195,
+                      255
+                    ],
+                    "edit_status": 0,
+                    "index": 1,
+                    "material": "PLA",
+                    "sku": "SKU1",
+                    "status": 5
+                  },
+                  {
+                    "color": [
+                      255,
+                      135,
+                      255
+                    ],
+                    "edit_status": 0,
+                    "index": 2,
+                    "material": "PLA",
+                    "sku": "SKU2",
+                    "status": 4
+                  },
+                  {
+                    "color": [
+                      255,
+                      75,
+                      255
+                    ],
+                    "edit_status": 0,
+                    "index": 3,
+                    "material": "PLA",
+                    "sku": "SKU3",
+                    "status": 4
+                  }
+                ],
+                "status": 1,
+                "temp": 33
+              }
+            ],
+            "ai_settings": null,
+            "camera_url": null,
+            "channel_loaded_slots": null,
+            "channel_no": null,
+            "errors": {},
+            "external_filament_box": {
+              "color": null,
+              "id": null,
+              "loaded": null,
+              "type": null
+            },
+            "fans": {
+              "aux_fan_speed_pct": null,
+              "box_fan_level": null,
+              "fan_speed_pct": null
+            },
+            "features": {},
+            "file_upload_url": null,
+            "firmware_version": null,
+            "has_chamber": false,
+            "ip": null,
+            "job": {
+              "current_layer": 120,
+              "filename": "**REDACTED**",
+              "local_task": null,
+              "pause": false,
+              "print_status": 1,
+              "print_status_raw": 1,
+              "print_time": 95,
+              "progress": 69,
+              "project_type": null,
+              "remain_time": 42,
+              "speed_mode_raw": 2,
+              "state": "printing",
+              "supplies_usage": 31783,
+              "task_id": 90001,
+              "total_layers": 240
+            },
+            "last_job": null,
+            "lights": [],
+            "model": null,
+            "peripherals": null,
+            "position": null,
+            "printer_name": null,
+            "printer_state": null,
+            "speed_mode_raw": null,
+            "temperatures": {
+              "bed": 28,
+              "bed_target": null,
+              "chamber": null,
+              "chamber_target": null,
+              "nozzle": 31,
+              "nozzle_target": null
+            }
+          }
+        }
+      }
+    ]
+  }
+}

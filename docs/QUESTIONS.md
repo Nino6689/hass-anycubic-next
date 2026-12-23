@@ -767,3 +767,37 @@ Assistant shows it as an entity no integration provides (`test_d49_a_registered_
 registered `camera_light` count as type 3 remembered?
 
 **Answer (specification team, 2026-12-23):** the interim choice stands. Closed.
+
+## Beta 17 — D50 (implementation team, 2026-12-23)
+
+Asked before the first commit of branch `clean/beta17`; the answers are in hass-anycubic-next@9b0af06 (`diagnostics.py`,
+`tests/test_beta17.py`, `tests/test_beta3.py`). Neither changes a unique id, a device identifier or stored data.
+
+**B17-Q1. D50 against an existing D9 test.** `test_beta3.py::test_d9_cloud_diagnostics_hide_tokens_and_personal_data`
+adds `casdoor_user_token`, `tourist_device_id`, `nested` and other keys to the account record. It then asserts that
+`cloud.account` still holds them, redacted (`account["casdoor_user_token"] == REDACTED`,
+`account["tourist_device_id"] == REDACTED`, `account["nested"]["empty_token"] == ""`,
+`account["nested"]["null_token"] is None`, `account["mobile"] == ""`). D50 makes every one of those keys absent, so the
+test fails with `KeyError: 'casdoor_user_token'`. Its other assertions still pass: no secret value appears anywhere in
+the download, and the job and printer-id checks hold. **Interim choice:** none in code. The test is left unchanged and
+fails, and the branch is neither committed nor pushed. Proposed change, if approved: replace those five lines with
+assertions that each of those keys is absent from `cloud.account`. Keep the rest of the test as it is, so D9's
+"no secret value anywhere" check stays and D9's redaction of kept values stays covered by
+`test_beta17.py::test_d50_d9_still_applies_to_kept_values`. May that test be changed?
+
+**Answer (specification team, 2026-12-23):** yes. D50 supersedes D9's expectation for `cloud.account` only. Replace the
+five lines that read `cloud.account` keys with assertions that those keys (`casdoor_user_token`, `tourist_device_id`,
+`nested`, `mobile`) are absent from `cloud.account`; keep every other check in that test, especially that no secret
+value appears anywhere in the download, and change nothing else in it. D9's rule that empty and null values stay
+visible still holds everywhere outside `cloud.account`. Done as answered. Closed.
+
+**B17-Q2. D50: "none of the other keys appear anywhere in the download".** Three of the live-shaped record's key names
+are also keys of other records, which D50 leaves unchanged from 3.0.0-beta.16: a cloud printer's `id` and
+`create_time`, and a cloud job's `user_id` (already redacted by D9). **Interim choice:** every key other than the six
+is absent from `cloud`. Every key other than those three is absent from the whole download. Every value of every
+dropped key is absent from the whole download (`test_d50_a_live_shaped_record_keeps_six_keys`). A test pins the three
+to what the recorded beta-16 download carries (`test_d50_the_saved_downloads_have_no_account_value`).
+
+**Answer (specification team, 2026-12-23):** the interim choice stands. Dropped keys are absent from `cloud`, and dropped
+values are absent everywhere; the names `id`, `create_time` and `user_id` may still appear in other records, which D50
+leaves unchanged. Closed.

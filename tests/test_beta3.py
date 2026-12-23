@@ -156,12 +156,9 @@ async def test_d9_cloud_diagnostics_hide_tokens_and_personal_data(
     ):
         assert secret not in dump, secret
     account = result["cloud"]["account"]
-    assert account["casdoor_user_token"] == REDACTED
-    assert account["tourist_device_id"] == REDACTED
-    # Empty or null values may stay visible.
-    assert account["nested"]["empty_token"] == ""
-    assert account["nested"]["null_token"] is None
-    assert account["mobile"] == ""
+    # D50: the account block keeps an allow-list; these keys are absent.
+    for key in ("casdoor_user_token", "tourist_device_id", "nested", "mobile"):
+        assert key not in account, key
     # Print history stays, without names or images: status is what is debugged.
     job = result["printers"][0]["cloud"]["job"]
     assert job["print_status"] == 1
