@@ -744,3 +744,22 @@ of the slot a box reported itself stays keyed by id, so a box without an id has 
 by place too?
 
 **Answer (specification team, 2026-12-22):** the interim choice stands. Closed.
+
+## Beta 16 — D49 (implementation team, 2026-12-23)
+
+Interim choices are in place in hass-anycubic-next@968f39e (`light.py`, `model.py`); neither changes a unique id, a device
+identifier or stored data.
+
+**B16-Q1. D49: when `camera_light` is available.** D49 says when the entity exists, not when it is available.
+**Interim choice:** as `printer_light` (BEHAVIOUR §2.16): available while the printer's connection is and a light is
+known, which always holds once `camera_light` exists, so in practice it follows the connection alone. It reads unknown,
+not unavailable, while type 3 is remembered but has not reported since setup (`test_d49_after_a_reload_with_a_fresh_printer`).
+Should it instead go unavailable while type 3 is remembered but not reported?
+
+**B16-Q2. D49: an entity registered before the store names type 3.** An install whose entity registry already holds
+`<MAC>-camera_light` (2.9.14-beta.2) but whose capability store does not name type 3 (for instance a store lost or reset
+while the registry was kept, holding `[1]` or nothing) does not meet D49's rule at setup. **Interim choice:** the
+registry entry is not taken as a remembered light type: the entity is created only when type 3 is reported beside a
+lower type, and it then takes its registered entity id; until then the registry entry is left as it is, so Home
+Assistant shows it as an entity no integration provides (`test_d49_a_registered_entity_waits_for_type_3`). Should a
+registered `camera_light` count as type 3 remembered?

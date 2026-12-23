@@ -2023,15 +2023,40 @@ covered by the implementation team's tests, built from the spec's values.
     fr `Éclairage de la caméra`, nl `Cameraverlichting`, zh-Hans `摄像头灯光`), icon `mdi:webcam`, on/off only like
     `printer_light`. Its unique id is built exactly as `printer_light`'s is, with the key `camera_light` (COMPAT §3: `<printer MAC>-camera_light`), so
     the entity 2.x created is the same entity.
+    **Fixed in hass-anycubic-next@968f39e** — `light.py` `CAMERA_LIGHT` (key and translation key `camera_light`) and `CameraLight`, on the printer
+    device, `ColorMode.ONOFF` only, built by `AnycubicEntity` as every entity is, so its unique id is `<MAC>-camera_light`.
+    Names in `strings.json` and the six files in `translations/`, icon `mdi:webcam` in `icons.json`. Tests
+    `test_d49_kobra_x_query` (unique id, translation key, device, name, colour modes, entity id),
+    `test_d49_upgrade_from_2x_keeps_the_entity`.
   - It exists only on a printer whose known light types (reported now or remembered, BEHAVIOUR §3.13) include **3 and a lower type**.
     It is created when that first becomes true and is never created otherwise: not on a printer with one light (Kobra S1:
     type 2; Photon P1 Max: type 3 alone), and not on a printer that has reported no light.
+    **Fixed in hass-anycubic-next@968f39e** — `Printer.has_camera_light` (`model.py`): 3 in `light_types` (live or remembered) and a type below 3.
+    `CAMERA_LIGHT.ready_fn` keeps the entity pending until it holds, through the pending-entity rule every later entity
+    uses (`entity.async_add_when_ready`, re-checked on every update of the printer, BEHAVIOUR §1.7); it is never
+    dropped, so type 3 learned at runtime creates it then. Tests `test_d49_rule` (ten cases),
+    `test_d49_a_2x_store_learns_type_3`, `test_d49_cloud_learns_and_switches_type_3`,
+    `test_d49_kobra_s1_has_no_camera_light`, `test_d49_cloud_kobra_s1_has_no_camera_light`,
+    `test_d49_type_3_alone_is_the_printer_light`, `test_d49_no_light_no_camera_light`. Availability: B16-Q1.
   - Its state is type 3's own report: on or off, or unknown while type 3 is remembered but not reported since the entry
     was set up (as `printer_light`, BEHAVIOUR §3.13). A light report naming type 3 changes only it; one naming another type does not
     change it.
+    **Fixed in hass-anycubic-next@968f39e** — `Printer.light_on_of(type)`: the report of that type in the merged light list, else unknown;
+    `camera_light` reads type 3, `printer_light` the lowest type, as before. Light reports are merged per type by
+    `anycubic-lan`'s `PrinterState.apply` (a query replaces the list, a `control` report updates its own type), on both
+    transports. Tests `test_d49_state_is_type_3s_own`, `test_d49_reports_change_their_own_light`,
+    `test_d49_after_a_reload_with_a_fresh_printer`, `test_d49_cloud_learns_and_switches_type_3`.
   - Turning it on or off sends the light order with **type 3** (on: status 1, brightness 100; off: status 0, brightness
     0), over the cloud and LAN alike, exactly as `printer_light` sends its own type.
+    **Fixed in hass-anycubic-next@968f39e** — `control.async_set_light` takes the light type, the lowest when none is given; `CameraLight` gives
+    3. The cloud (order 1233, with the job's id when a job exists) and LAN transports already sent the type they were
+    given. Tests `test_d49_lan_orders_name_their_own_type`, `test_d49_cloud_learns_and_switches_type_3`,
+    `test_d49_after_a_reload_with_a_fresh_printer` (off from memory sends type 3).
   - `printer_light` is unchanged: still the lowest type, so on a Kobra X it stays the head light.
+    **Already holds, kept by the fix** (hass-anycubic-next@968f39e) — `PrinterLight` is unchanged; `light_on` reads
+    `light_on_of(light_type)`, the same lookup. Every existing light test passes unchanged; tests
+    `test_d49_lan_orders_name_their_own_type` and `test_d49_cloud_learns_and_switches_type_3` (type 1 on a Kobra X),
+    `test_d49_kobra_s1_has_no_camera_light` (type 2), `test_d49_type_3_alone_is_the_printer_light` (type 3).
 - **Tests:**
   - A Kobra X light query with types 3 (off) and 1 (on): `printer_light` on, `camera_light` off.
   - A control report for type 3 on: `camera_light` on and `printer_light` unchanged; then type 1 off: the reverse.
@@ -2041,6 +2066,24 @@ covered by the implementation team's tests, built from the spec's values.
   - A Kobra S1 (type 2) and a printer reporting type 3 alone get no `camera_light`, and the latter's `printer_light`
     switches type 3.
   - An upgrade from 2.9.14-beta.2 with the entity registered keeps its entity id and unique id.
+  **Fixed in hass-anycubic-next@968f39e** — every case is in `tests/test_beta16.py`:
+  - the query: `test_d49_kobra_x_query`;
+  - control reports for types 3 and 1: `test_d49_reports_change_their_own_light`;
+  - each entity's order: `test_d49_lan_orders_name_their_own_type`, `test_d49_cloud_learns_and_switches_type_3`;
+  - a `[1]` store learning 3: `test_d49_a_2x_store_learns_type_3` (and over the cloud, from nothing:
+    `test_d49_cloud_learns_and_switches_type_3`);
+  - a reload with a fresh printer: `test_d49_after_a_reload_with_a_fresh_printer`;
+  - one light: `test_d49_kobra_s1_has_no_camera_light`, `test_d49_cloud_kobra_s1_has_no_camera_light`,
+    `test_d49_type_3_alone_is_the_printer_light`, `test_d49_no_light_no_camera_light`;
+  - the upgrade: `test_d49_upgrade_from_2x_keeps_the_entity` (a registry entry `<MAC>-camera_light` with its own
+    entity id, and a store `[1, 3]`);
+  - the rule on the model: `test_d49_rule`, `test_d49_state_is_type_3s_own`;
+  - an entity registered on a store without 3 (B16-Q2): `test_d49_a_registered_entity_waits_for_type_3`.
+  Each fails on `main` at `b8ce851` except the four one-light and no-light tests, the controls.
 - The capability store keeps every light type the printer has reported (still version 1; a store written by 2.x or an
   earlier beta with `[1]` reads as before and gains 3 when reported).
+  **Already holds, kept by the fix** (hass-anycubic-next@968f39e) — `AnycubicRuntime.remember_light_types` is
+  unchanged: new types are appended, the store stays version 1. Test `test_d49_a_2x_store_learns_type_3` (`[1]`
+  becomes `[1, 3]`, version 1).
 - The integration's version is raised to `3.0.0b16`. No frontend change is needed.
+  **Fixed in hass-anycubic-next@968f39e** — manifest and `README.md` `3.0.0b16`; no dependency version changed; no frontend change.
