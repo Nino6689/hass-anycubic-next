@@ -2038,6 +2038,7 @@ covered by the implementation team's tests, built from the spec's values.
     `test_d49_a_2x_store_learns_type_3`, `test_d49_cloud_learns_and_switches_type_3`,
     `test_d49_kobra_s1_has_no_camera_light`, `test_d49_cloud_kobra_s1_has_no_camera_light`,
     `test_d49_type_3_alone_is_the_printer_light`, `test_d49_no_light_no_camera_light`. Availability: B16-Q1.
+    The rule was amended at acceptance to types 1 and 3: see "D49 amended at acceptance" (hass-anycubic-next@9b2e2a1).
   - Its state is type 3's own report: on or off, or unknown while type 3 is remembered but not reported since the entry
     was set up (as `printer_light`, BEHAVIOUR §3.13). A light report naming type 3 changes only it; one naming another type does not
     change it.
@@ -2103,3 +2104,14 @@ covered by the implementation team's tests, built from the spec's values.
 - **Tests:** a Kobra S1 whose query names types 3 and 2, and one whose store holds `[2, 3]` (the live install), get no
   `camera_light`, and their `printer_light` switches type 2; a store `[1, 3]` and a query naming 1 and 3 still create it;
   `[1, 2, 3]`, if ever seen, creates it.
+  **Fixed in hass-anycubic-next@9b2e2a1** — `Printer.has_camera_light` is true only when `light_types` (live or remembered)
+  holds both 1 and 3 (`const.HEAD_LIGHT_TYPE`, `CAMERA_LIGHT_TYPE`); nothing else changed, so state, orders,
+  `printer_light` and B16-Q2 stand as at 968f39e. Tests in `tests/test_beta16.py`:
+  `test_d49_amended_kobra_s1_query_naming_3_and_2` (LAN: no `camera_light`, `printer_light` on and off send type 2, a
+  type 3 report leaves it alone, the store becomes `[2, 3]`), `test_d49_amended_kobra_s1_store_2_3` (the live install's
+  store: none at setup or after the query, `printer_light` sends type 2), `test_d49_cloud_kobra_s1_has_no_camera_light`
+  (cloud: queries naming 2, then 3 and 2; `printer_light` sends type 2), `test_d49_amended_types_1_and_3_still_create_it`
+  (store `[1, 3]`, a 1-and-3 query, store `[1, 2, 3]`, a 1-2-3 query: each creates it and its order sends 3, the
+  printer light's 1), and `test_d49_rule`, whose case "2 and 3" now reads false, with cases added for `[2, 3]`
+  remembered, 2 live with 3 remembered, 1-2-3 and 2 live with 1 and 3 remembered. The first three fail on 968f39e's rule
+  (as do the rule's three new false cases); every other test passes unchanged.
