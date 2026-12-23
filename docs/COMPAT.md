@@ -255,7 +255,7 @@ Existence rules (**Type** column): `printer` — every printer; `fdm` — filame
 | `secondary_drying_stop` | button | Secondary Drying Stop | ACE_SECONDARY |  |  |  |  | yes |
 | `secondary_multi_color_box_runout_refill` | switch | Secondary ACE Run-out Refill | ACE_SECONDARY |  |  |  |  | yes |
 | `secondary_multi_color_box_fw_version` | update | Secondary ACE Firmware | ACE_SECONDARY |  | FIRMWARE |  | CONFIG | yes |
-| `camera_light` | light | Camera Light | printer (only beside a lower light type: Kobra X, ACCEPTANCE D49) |  |  |  |  | yes |
+| `camera_light` | light | Camera Light | printer (only with light types 1 and 3: Kobra X, ACCEPTANCE D49 as amended) |  |  |  |  | yes |
 
 Per-slot and per-preset families (preset N = 1–4, prefix `secondary_` for the second ACE's presets; slot N = 1–4 on the first ACE and **5–8 on the second, with no `secondary_` prefix**, as 2.x ships them from 2.9.13 — ACCEPTANCE D36): `ace_slot_N`, `ace_slot_N_filament_remaining`, `ace_slot_N_filament_remaining_percent`, `ace_slot_N_filament_used` (ACCEPTANCE D33), `ace_slot_N_reset_spool`, `ace_slot_N_feed`, `ace_slot_N_spool_weight`, `ace_slot_N_spool_price`, `drying_start_preset_N`; axis jog buttons `axis_move_<axis>_<direction>` — see 3.1 for the exact members observed.
 
