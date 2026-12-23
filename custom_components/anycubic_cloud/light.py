@@ -1,4 +1,8 @@
-"""The printer light (BEHAVIOUR §2.16): on/off only, no dimming."""
+"""The printer's lights (BEHAVIOUR §2.16): on/off only, no dimming.
+
+``printer_light`` switches the lowest light type; ``camera_light`` switches
+type 3 where it sits beside a lower type, the Kobra X's camera light (D49).
+"""
 
 from __future__ import annotations
 
@@ -9,6 +13,7 @@ from homeassistant.components.light import LightEntity, LightEntityDescription
 from homeassistant.components.light.const import ColorMode
 
 from . import control
+from .const import CAMERA_LIGHT_TYPE
 from .entity import AnycubicEntity, AnycubicEntityDescription, async_add_when_ready
 
 if TYPE_CHECKING:
@@ -20,10 +25,15 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True, kw_only=True)
 class AnycubicLightDescription(AnycubicEntityDescription, LightEntityDescription):
-    """The printer light."""
+    """One of the printer's lights."""
 
 
 PRINTER_LIGHT = AnycubicLightDescription(key="printer_light")
+# Kept pending until the printer has type 3 beside a lower type, reported or
+# remembered (§3.13); a printer that never has stays without it (D49).
+CAMERA_LIGHT = AnycubicLightDescription(
+    key="camera_light", ready_fn=lambda printer: printer.has_camera_light
+)
 
 
 async def async_setup_entry(
@@ -31,9 +41,12 @@ async def async_setup_entry(
     entry: AnycubicConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up the light of a config entry."""
+    """Set up the lights of a config entry."""
     async_add_when_ready(
         entry.runtime_data, (PRINTER_LIGHT,), PrinterLight, async_add_entities
+    )
+    async_add_when_ready(
+        entry.runtime_data, (CAMERA_LIGHT,), CameraLight, async_add_entities
     )
 
 
@@ -57,3 +70,17 @@ class PrinterLight(AnycubicEntity, LightEntity):
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         await control.async_set_light(self.coordinator, False)
+
+
+class CameraLight(PrinterLight):
+    """Light type 3 beside a lower type: its own report, its own orders (D49)."""
+
+    @property
+    def is_on(self) -> bool | None:
+        return self.printer.camera_light_on
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        await control.async_set_light(self.coordinator, True, CAMERA_LIGHT_TYPE)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        await control.async_set_light(self.coordinator, False, CAMERA_LIGHT_TYPE)

@@ -37,6 +37,7 @@ from anycubic_lan import (
 from .const import (
     ACE_MODEL_DEFAULT,
     ACE_MODEL_NAMES,
+    CAMERA_LIGHT_TYPE,
     CAMERA_PORT,
     DEFAULT_SPEED_MODES,
     FUNCTION_ID_MULTI_COLOR_BOX,
@@ -997,11 +998,24 @@ class Printer:
 
     @property
     def light_on(self) -> bool | None:
-        light_type = self.light_type
+        return self.light_on_of(self.light_type)
+
+    def light_on_of(self, light_type: int | None) -> bool | None:
+        """One light type's own report; unknown until it reports (§3.13)."""
         for light in self.state.lights:
             if light.type == light_type:
                 return light.on
         return None
+
+    @property
+    def has_camera_light(self) -> bool:
+        """Type 3 beside a lower type, reported now or remembered (D49)."""
+        types = self.light_types
+        return CAMERA_LIGHT_TYPE in types and min(types) < CAMERA_LIGHT_TYPE
+
+    @property
+    def camera_light_on(self) -> bool | None:
+        return self.light_on_of(CAMERA_LIGHT_TYPE)
 
     # -- AI detection (BEHAVIOUR §2.15) --------------------------------------
 

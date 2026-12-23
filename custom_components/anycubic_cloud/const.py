@@ -146,6 +146,10 @@ MODEL_ID_KOBRA_4: Final = 20028
 CAMERA_PARTIAL_CONTENT_MODELS: Final = frozenset({MODEL_ID_KOBRA_X, MODEL_ID_KOBRA_4})
 CAMERA_PORT: Final = 18088
 
+# The camera light's light type: its own entity only beside a lower type, the
+# printer light (Beta 16, D49). A Kobra X reports 1 (head) and 3 (camera).
+CAMERA_LIGHT_TYPE: Final = 3
+
 # Cloud function id that means "supports an ACE" (BEHAVIOUR §1.7).
 FUNCTION_ID_MULTI_COLOR_BOX: Final = 2006
 
