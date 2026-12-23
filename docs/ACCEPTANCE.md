@@ -2138,3 +2138,31 @@ Kobra X is on the development machine: its lights are covered by the implementat
 - 2.x applies the same rule in 2.9.14-beta.3 (2.9.14-beta.2 had "a lower type").
 
 **Accepted.** Released as 3.0.0-beta.16.
+
+## Beta 17 — diagnostics keep only what debugs the account (D50)
+
+### D50. The account block keeps an allow-list, not everything minus a deny-list
+- **Source.** The #64 diagnostics (Kobra X, 3.0.0-beta.14) and the live install's (3.0.0-beta.16). D9 redacts credentials
+  and identifiers, but `cloud.account` still carries about 50 fields of the Anycubic account record, most of them personal
+  and none used to debug the integration: `sex`, `last_login_time`, `create_time`, `create_day_time`, `last_print_time`,
+  `score`, `coin`, `balance`, `new_message`, `task_count`, `country_type`, `total` (posts, likes, favourites),
+  `apply_designer_status`, `is_inner` and more. A field the cloud adds later appears too, unless D9 happens to match it.
+- **Expected:**
+  - `cloud.account` holds only these keys of the account record, when present, with their values as the cloud gives them
+    (D9's rules still apply to them): `user_status`, `user_type`, `login_type`, `register_type`, `register_source`,
+    `uploadsize_status`. Every other key is absent, not redacted: it does not appear in the download at all. A key the
+    cloud adds later is absent too.
+  - Without an account record (LAN-only, or before the first sign-in) `cloud.account` is as before (`null`).
+  - Nothing else in the download changes: `cloud.region`, `auth_mode`, `mqtt`, `last_poll_ok`, `cloud_files`, the
+    printers, the ledger and the capabilities are as in 3.0.0-beta.16, and D9's redaction everywhere is unchanged.
+  - The account's user id still identifies nothing: it was already redacted, and now it is absent.
+- **Tests:**
+  - An account record shaped like the live one (every key listed above, plus `user_id`, `user_email`, `user_nickname`,
+    `birthday`, `last_login_ip`, `casdoor_user_token`, `mobile`, `avatar`), with distinctive values: the download's
+    `cloud.account` has exactly the six keys and their values; none of the other keys and none of their values appear
+    anywhere in `json.dumps` of the download.
+  - A record with an unknown key (`real_name`, a distinctive value): absent, key and value.
+  - A record missing some of the six: those are absent, the rest kept; an empty record gives `{}`.
+  - No account record: `null`.
+  - The rest of the download is unchanged from 3.0.0-beta.16 for the same fixture (compare everything but `cloud.account`).
+- The integration's version is raised to `3.0.0b17`. No frontend change is needed.
