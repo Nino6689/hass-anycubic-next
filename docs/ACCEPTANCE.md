@@ -2009,3 +2009,38 @@ covered by the implementation team's tests, built from the spec's values.
   integration's longest run is unchanged (the error-code table). Secret scan: 0 hits in 7 files.
 
 **Accepted.** Released as 3.0.0-beta.15.
+
+## Beta 16 — the Kobra X camera light (D49)
+
+### D49. A Kobra X's camera light is its own light entity
+- **Source.** hass-anycubic #63 (Kobra X, 2.9.12): the printer light switches the head light, and the camera light, the LED
+  an owner can see, cannot be switched. The #64 diagnostics (Kobra X, 3.0.0-beta.14) show the printer reporting two
+  lights, type 1 and type 3, and the capability store holding `light_types: [1, 3]`. A Kobra X owner reports type 1 as the
+  head light and type 3 as the camera light. A Photon P1 Max reports type 3 alone, and that is its printer light.
+  2.9.14-beta.2 adds the entity in 2.x. 3.0 must match it, so an update from 2.x keeps it.
+- **Expected:**
+  - A new light `camera_light` on the printer device, named "Camera Light" (de `Kamerabeleuchtung`, es `Luz de la cámara`,
+    fr `Éclairage de la caméra`, nl `Cameraverlichting`, zh-Hans `摄像头灯光`), icon `mdi:webcam`, on/off only like
+    `printer_light`. Its unique id is built exactly as `printer_light`'s is, with the key `camera_light` (COMPAT §3: `<printer MAC>-camera_light`), so
+    the entity 2.x created is the same entity.
+  - It exists only on a printer whose known light types (reported now or remembered, BEHAVIOUR §3.13) include **3 and a lower type**.
+    It is created when that first becomes true and is never created otherwise: not on a printer with one light (Kobra S1:
+    type 2; Photon P1 Max: type 3 alone), and not on a printer that has reported no light.
+  - Its state is type 3's own report: on or off, or unknown while type 3 is remembered but not reported since the entry
+    was set up (as `printer_light`, BEHAVIOUR §3.13). A light report naming type 3 changes only it; one naming another type does not
+    change it.
+  - Turning it on or off sends the light order with **type 3** (on: status 1, brightness 100; off: status 0, brightness
+    0), over the cloud and LAN alike, exactly as `printer_light` sends its own type.
+  - `printer_light` is unchanged: still the lowest type, so on a Kobra X it stays the head light.
+- **Tests:**
+  - A Kobra X light query with types 3 (off) and 1 (on): `printer_light` on, `camera_light` off.
+  - A control report for type 3 on: `camera_light` on and `printer_light` unchanged; then type 1 off: the reverse.
+  - Each entity's on and off sends its own type: 3 for `camera_light`, the lowest for `printer_light`.
+  - A store holding `[1]` (a 2.x Kobra X install) learns 3 from a query naming both, and the entity is created.
+  - After a reload with a fresh printer, `camera_light` exists and reads unknown.
+  - A Kobra S1 (type 2) and a printer reporting type 3 alone get no `camera_light`, and the latter's `printer_light`
+    switches type 3.
+  - An upgrade from 2.9.14-beta.2 with the entity registered keeps its entity id and unique id.
+- The capability store keeps every light type the printer has reported (still version 1; a store written by 2.x or an
+  earlier beta with `[1]` reads as before and gains 3 when reported).
+- The integration's version is raised to `3.0.0b16`. No frontend change is needed.
